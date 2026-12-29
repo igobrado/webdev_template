@@ -2,14 +2,13 @@ import { defaultLocale, locales, type Locale } from './config'
 
 // Jedina tablica istine za URL-ove. Javni URL-ovi su lokalizirani, a interno postoji jedan skup ruta pod
 // app/(frontend)/[locale]/. Redoslijed je bitan: `page` hvata sve preostalo, pa mora biti zadnji.
-export const routeKeys = ['home', 'contact', 'page'] as const
+export const routeKeys = ['home', 'page'] as const
 export type RouteKey = (typeof routeKeys)[number]
 
 type RouteDef = { public: Record<Locale, string>; internal: string }
 
 const ROUTES: Record<RouteKey, RouteDef> = {
   home: { public: { hr: '/', en: '/en' }, internal: '' },
-  contact: { public: { hr: '/kontakt', en: '/en/contact' }, internal: '/contact' },
   page: { public: { hr: '/[slug]', en: '/en/[slug]' }, internal: '/[slug]' },
 }
 
@@ -21,6 +20,12 @@ const fill = (pattern: string, params: RouteParams = {}): string =>
 /** Javni URL na zadanom jeziku, npr. href('en', 'page', { slug: 'about' }) → "/en/about". */
 export const href = (locale: Locale, key: RouteKey, params?: RouteParams): string =>
   fill(ROUTES[key].public[locale], params)
+
+/** Dijelovi početne na koje vode izbornik i gumbi; isti su na svim jezicima. */
+export type HomeSection = 'vrh' | 'usluge' | 'tko' | 'upit'
+
+export const homeSection = (locale: Locale, section: HomeSection): string =>
+  `${href(locale, 'home')}#${section}`
 
 /** Slugovi koje stranica iz CMS-a ne smije uzeti jer su već rute aplikacije. */
 export const isReservedSlug = (slug: string): boolean =>
@@ -35,7 +40,7 @@ export type ResolvedRoute = {
   locale: Locale
   key: RouteKey
   params: RouteParams
-  /** interna ruta na koju se javni URL prepisuje, npr. "/hr/contact" */
+  /** interna ruta na koju se javni URL prepisuje, npr. "/hr/o-nama" */
   internalPath: string
 }
 
@@ -72,7 +77,7 @@ export function resolvePublicPath(pathname: string): ResolvedRoute | null {
   return null
 }
 
-/** Kao resolvePublicPath, ali prepoznaje i interni put nakon rewritea (npr. "/hr/contact"). */
+/** Kao resolvePublicPath, ali prepoznaje i interni put nakon rewritea (npr. "/hr/o-nama"). */
 export function resolvePath(pathname: string): ResolvedRoute | null {
   const [, first, ...rest] = pathname.split('/')
   if (first !== defaultLocale) return resolvePublicPath(pathname)

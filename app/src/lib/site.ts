@@ -1,5 +1,5 @@
 // Ime stranice; mijenja ga `make init`. Domena i ostalo dolaze iz okoline (SITE_URL).
-export const SITE_NAME = 'Nova stranica'
+export const SITE_NAME = 'GeoInfinity'
 
 /** Javni URL bez završne kose crte. Čita se pri zahtjevu, pa isti image radi u devu i produkciji. */
 export const siteUrl = (): string =>

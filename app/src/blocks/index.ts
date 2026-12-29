@@ -7,13 +7,13 @@ import { requiredInDefaultLocale } from '@/fields/validators'
 export const TextBlock: Block = {
   slug: 'text',
   interfaceName: 'TextBlock',
-  labels: { singular: { hr: 'Tekst', en: 'Text' }, plural: { hr: 'Tekstovi', en: 'Texts' } },
+  labels: { singular: 'Tekst', plural: 'Tekstovi' },
   fields: [
     {
       name: 'content',
       type: 'richText',
       localized: true,
-      label: { hr: 'Sadržaj', en: 'Content' },
+      label: 'Sadržaj',
     },
   ],
 }
@@ -21,29 +21,29 @@ export const TextBlock: Block = {
 export const FeaturesBlock: Block = {
   slug: 'features',
   interfaceName: 'FeaturesBlock',
-  labels: { singular: { hr: 'Stavke', en: 'Features' }, plural: { hr: 'Stavke', en: 'Features' } },
+  labels: { singular: 'Stavke', plural: 'Stavke' },
   fields: [
     {
       name: 'heading',
       type: 'text',
       localized: true,
       validate: requiredInDefaultLocale,
-      label: { hr: 'Naslov', en: 'Heading' },
+      label: 'Naslov',
     },
     {
       name: 'items',
       type: 'array',
       minRows: 1,
-      label: { hr: 'Stavke', en: 'Items' },
+      label: 'Stavke',
       fields: [
         {
           name: 'title',
           type: 'text',
           localized: true,
           validate: requiredInDefaultLocale,
-          label: { hr: 'Naslov', en: 'Title' },
+          label: 'Naslov',
         },
-        { name: 'text', type: 'textarea', localized: true, label: { hr: 'Tekst', en: 'Text' } },
+        { name: 'text', type: 'textarea', localized: true, label: 'Tekst' },
       ],
     },
   ],
@@ -53,8 +53,8 @@ export const ContactBlock: Block = {
   slug: 'contactCta',
   interfaceName: 'ContactCtaBlock',
   labels: {
-    singular: { hr: 'Poziv na kontakt', en: 'Contact call to action' },
-    plural: { hr: 'Pozivi na kontakt', en: 'Contact calls to action' },
+    singular: 'Poziv na kontakt',
+    plural: 'Pozivi na kontakt',
   },
   fields: [
     {
@@ -62,9 +62,9 @@ export const ContactBlock: Block = {
       type: 'text',
       localized: true,
       validate: requiredInDefaultLocale,
-      label: { hr: 'Naslov', en: 'Heading' },
+      label: 'Naslov',
     },
-    { name: 'text', type: 'textarea', localized: true, label: { hr: 'Tekst', en: 'Text' } },
+    { name: 'text', type: 'textarea', localized: true, label: 'Tekst' },
   ],
 }
 
@@ -72,6 +72,6 @@ export const ContactBlock: Block = {
 export const layoutBlocks: BlocksField = {
   name: 'layout',
   type: 'blocks',
-  label: { hr: 'Sadržaj', en: 'Content' },
+  label: 'Sadržaj',
   blocks: [TextBlock, FeaturesBlock, ContactBlock],
 }

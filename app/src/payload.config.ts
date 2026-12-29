@@ -2,7 +2,6 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { en } from '@payloadcms/translations/languages/en'
 import { hr } from '@payloadcms/translations/languages/hr'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -12,12 +11,16 @@ import { fileURLToPath } from 'url'
 import { Inquiries } from './collections/Inquiries'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
+import { Services } from './collections/Services'
+import { Subjects } from './collections/Subjects'
 import { Users } from './collections/Users'
 import { Home } from './globals/Home'
+import { Interface } from './globals/Interface'
 import { SiteSettings } from './globals/SiteSettings'
 import { defaultLocale } from './i18n/config'
 import { SITE_NAME } from './lib/site'
 import { migrations } from './migrations'
+import { seedContent } from './seed/content'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const smtpUser = process.env.SMTP_USER
@@ -30,6 +33,21 @@ const config = buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     dateFormat: 'd. M. yyyy. HH:mm',
     meta: { titleSuffix: ` · ${SITE_NAME}` },
+    theme: 'light',
+    // zadano je Gravatar, koji bi hash e-maila slao vanjskom servisu
+    avatar: 'default',
+    livePreview: {
+      breakpoints: [
+        { name: 'mobile', label: 'Mobitel', width: 390, height: 780 },
+        { name: 'desktop', label: 'Računalo', width: 1440, height: 900 },
+      ],
+    },
+    components: {
+      providers: ['@/components/admin/Font#Font', '@/components/admin/PreviewFollow#PreviewFollow'],
+      graphics: { Logo: '@/components/admin/Brand#Logo', Icon: '@/components/admin/Brand#Icon' },
+      beforeNavLinks: ['@/components/admin/Navigation#Navigation'],
+      views: { dashboard: { Component: '@/components/admin/Dashboard#Dashboard' } },
+    },
   },
   // jezici sadržaja; isti kodovi kao u i18n/config.ts
   localization: {
@@ -41,9 +59,9 @@ const config = buildConfig({
     fallback: true,
   },
   // jezik sučelja admina
-  i18n: { supportedLanguages: { hr, en }, fallbackLanguage: 'hr' },
-  collections: [Pages, Inquiries, Media, Users],
-  globals: [Home, SiteSettings],
+  i18n: { supportedLanguages: { hr }, fallbackLanguage: 'hr' },
+  collections: [Services, Subjects, Pages, Media, Inquiries, Users],
+  globals: [Home, SiteSettings, Interface],
   editor: lexicalEditor(),
   // stranica koristi Local API; REST treba samo adminu
   graphQL: { disable: true },
@@ -65,6 +83,10 @@ const config = buildConfig({
     // u produkciji se migracije izvršavaju pri startu; u devu se shema sinkronizira sama (push)
     prodMigrations: migrations,
   }),
+  // prazna produkcijska baza dobiva početne tekstove, da vlasnik uređuje gotovu stranicu, a ne prazna polja
+  onInit: async (payload) => {
+    if (process.env.NODE_ENV === 'production') await seedContent(payload)
+  },
   sharp,
   plugins: [
     seoPlugin({

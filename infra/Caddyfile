@@ -36,10 +36,10 @@
 		-X-Powered-By
 	}
 	# CSP: Next ubacuje inline skripte bez noncea, zato 'unsafe-inline'. Vanjski servis (video, karta, analitika)
-	# mora dobiti iznimku ovdje.
+	# mora dobiti iznimku ovdje. Okvir s iste domene treba pregledu uživo u adminu.
 	@public not path /admin /admin/* /api /api/*
-	header @public Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
-	header @public X-Frame-Options DENY
+	header @public Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+	header @public X-Frame-Options SAMEORIGIN
 	@panel path /admin /admin/* /api /api/*
 	header @panel X-Frame-Options SAMEORIGIN
 	header @panel Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'self' blob:"

@@ -10,12 +10,13 @@ const webp = { format: 'webp' as const, options: { quality: 80 } }
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: {
-    singular: { hr: 'Slika', en: 'Image' },
-    plural: { hr: 'Slike', en: 'Images' },
+    singular: 'Slika',
+    plural: 'Slike',
   },
   admin: {
     useAsTitle: 'alt',
-    group: { hr: 'Sadržaj', en: 'Content' },
+    group: false,
+    hideAPIURL: true,
     defaultColumns: ['filename', 'alt', 'updatedAt'],
   },
   defaultSort: '-createdAt',
@@ -30,12 +31,10 @@ export const Media: CollectionConfig = {
       name: 'alt',
       type: 'text',
       localized: true,
-      label: { hr: 'Opis slike (alt)', en: 'Alt text' },
+      label: 'Opis slike (alt)',
       admin: {
-        description: {
-          hr: 'Što je na slici, u jednoj rečenici. Za čitače ekrana i tražilice; ukrasna slika ostaje prazna.',
-          en: 'What the image shows, in one sentence. Leave empty for decorative images.',
-        },
+        description:
+          'Što je na slici, u jednoj rečenici. Za čitače ekrana i tražilice; ukrasna slika ostaje prazna.',
       },
     },
     { name: 'blurDataURL', type: 'text', admin: { hidden: true } },

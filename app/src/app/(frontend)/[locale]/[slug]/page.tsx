@@ -2,9 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { Blocks } from '@/components/Blocks'
-import { getDictionary } from '@/i18n'
-import { isLocale } from '@/i18n/config'
-import { getPage, getPageLinks, getSiteSettings } from '@/lib/queries'
+import { defaultLocale, isLocale } from '@/i18n/config'
+import { getInterface, getPage, getPageLinks, getSiteSettings } from '@/lib/queries'
 import { buildMetadata } from '@/lib/seo'
 import { SITE_NAME } from '@/lib/site'
 
@@ -21,18 +20,20 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const data = await load(props)
   if (!data) {
     const { locale } = await props.params
-    const dict = getDictionary(isLocale(locale) ? locale : 'hr')
-    return { title: `${dict.notFound.title} · ${SITE_NAME}` }
+    const { notFound: texts } = await getInterface(isLocale(locale) ? locale : defaultLocale)
+    return { title: texts?.title }
   }
   const { locale, page } = data
   const [links, settings] = await Promise.all([getPageLinks(), getSiteSettings(locale)])
   const slugs = links.find((l) => l.slug[locale] === page.slug)?.slug
+  const siteName = settings.siteName || SITE_NAME
   const own = { slug: page.slug ?? '' }
   return buildMetadata({
     locale,
     key: 'page',
+    siteName,
     params: slugs ? { hr: { slug: slugs.hr }, en: { slug: slugs.en } } : { hr: own, en: own },
-    title: page.meta?.title || page.title || SITE_NAME,
+    title: page.meta?.title || page.title || siteName,
     description: page.meta?.description || page.intro || settings.seo?.description,
     image: page.meta?.image ?? settings.seo?.image,
   })
@@ -45,9 +46,9 @@ export default async function ContentPage(props: Props) {
 
   return (
     <>
-      <section className="wrap grid gap-5 pt-section">
+      <section className="wrap grid gap-5 py-section">
         <h1 className="text-h1">{page.title}</h1>
-        {page.intro && <p className="max-w-prose text-lead text-muted">{page.intro}</p>}
+        {page.intro && <p className="max-w-prose text-lead">{page.intro}</p>}
       </section>
       <Blocks layout={page.layout} locale={locale} />
     </>

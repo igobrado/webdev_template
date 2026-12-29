@@ -1,17 +1,37 @@
 import { z } from 'zod'
 
-import type { Dictionary } from '@/i18n'
+import type { Interface } from '@/payload-types'
 
-/** Provjera kontakt forme; poruke su iz rječnika trenutnog jezika. */
-export const contactSchema = ({ contact: { errors: e } }: Dictionary) =>
-  z.object({
-    name: z.string().trim().min(2, e.name).max(120, e.name),
-    email: z.string().trim().pipe(z.email(e.email)),
-    message: z.string().trim().min(10, e.message).max(4000, e.message),
-    consent: z.literal('on', e.consent),
+export type FormErrors = NonNullable<Interface['errors']>
+
+const isPhone = (value: string): boolean =>
+  /^[+\d][\d\s()/.-]*$/.test(value) && value.replace(/\D/g, '').length >= 6
+
+export const isEmail = (value: string): boolean => z.email().safeParse(value).success
+
+/** Provjera upita; poruke su iz CMS-a. Uz odabranu rečenicu poruka nije obavezna. */
+export const contactSchema = (errors: FormErrors, hasSentence: boolean) => {
+  const contact = errors.contact ?? ''
+  const message = errors.message ?? ''
+  return z.object({
+    contact: z
+      .string()
+      .trim()
+      .max(200, contact)
+      .refine((value) => isPhone(value) || isEmail(value), contact),
+    place: z
+      .string()
+      .trim()
+      .transform((value) => value.slice(0, 300)),
+    message: z
+      .string()
+      .trim()
+      .min(hasSentence ? 0 : 10, message)
+      .max(4000, message),
   })
+}
 
-export const CONTACT_FIELDS = ['name', 'email', 'message', 'consent'] as const
+export const CONTACT_FIELDS = ['contact', 'place', 'message'] as const
 export type ContactField = (typeof CONTACT_FIELDS)[number]
 
 export type ContactState = {

@@ -6,6 +6,7 @@
 | Frontend | Next.js 16 (App Router), React 19, Tailwind CSS 4 |
 | CMS i backend | Payload CMS 3.92, ugrađen u istu Next aplikaciju |
 | Baza | PostgreSQL 17 |
+| Pregled uživo | `@payloadcms/live-preview-react` (osvježava stranicu kad admin spremi skicu) |
 | E-mail | SMTP (nodemailer); u devu Mailpit |
 | Proxy i HTTPS | Caddy 2 |
 | Testovi | Playwright i axe, u Dockeru |
@@ -18,15 +19,15 @@ Točne verzije su u `app/package.json`. Svi `@payloadcms/*` paketi i `payload` m
 app/                     Next.js + Payload (jedan paket)
   src/app/(frontend)/    javne stranice ([locale] = hr | en)
   src/app/(payload)/     admin i REST API (generira Payload, ne uređuje se)
-  src/collections/       pages, inquiries, media, users
-  src/globals/           home, site-settings
+  src/collections/       services, subjects, pages, media, inquiries, users
+  src/globals/           home, site-settings, interface
   src/blocks/            blokovi sadržaja; prikaz je u components/Blocks.tsx
   src/access/            pravila pristupa
-  src/components/        React komponente
-  src/i18n/              jezici, tablica ruta, rječnici
+  src/components/        React komponente; home/ je početna, admin/ sučelje CMS-a
+  src/i18n/              jezici, tablica ruta, nazivi za čitače ekrana
   src/lib/               upiti, SEO, e-mail, rate limit, revalidacija
   src/migrations/        migracije baze (generirane, commitane)
-  src/seed/              demo sadržaj
+  src/seed/              početni tekstovi i razvojni korisnici
   src/proxy.ts           javni URL → interna ruta
   e2e/                   Playwright testovi
 infra/                   docker-compose (dev, prod), Caddyfile, backup
@@ -42,7 +43,6 @@ Hrvatski je zadani i nema prefiks; engleski je pod `/en`. Tablica je u `src/i18n
 | Ključ | HR | EN |
 |---|---|---|
 | `home` | `/` | `/en` |
-| `contact` | `/kontakt` | `/en/contact` |
 | `page` | `/[slug]` | `/en/[slug]` |
 
 `proxy.ts` prepisuje javni URL na `/[locale]/…`. Slug stranice je lokaliziran; prazan prijevod pada na hrvatski.
@@ -55,20 +55,30 @@ CMS odbija slug koji je već ruta aplikacije.
 - Rezultati su u Next cacheu pod jednim tagom. Svaka izmjena sadržaja u adminu poništava cijeli tag, što je za malu stranicu dovoljno.
 - Stranice se renderiraju na zahtjev, pa build ne treba bazu.
 
+- **Tekstovi:** svaki vidljivi tekst je u CMS-u. U `i18n/dictionaries` su samo nazivi za čitače ekrana i jezike.
+- **Rečenice:** `lib/sentences.ts` spaja početak (`subjects`), nastavak (`services`) i zajedničko "Nešto drugo" (`home.other`). Koriste ga stranica i obrada upita, pa iz forme dolazi samo ključ rečenice.
+- **Pitanja i odgovori:** ekran `components/admin/Questions` zamjenjuje popis kolekcije `services`; rečenica se popunjava u `SentenceField`, a tekst gumba nastaje iz nje (`lib/ending.ts`).
+- **Skice:** usluge, stranice i globali spremaju se sami kao skica; javnost vidi zadnju objavu.
+- **Pregled uživo:** admin otvara stranicu s `?preview=1`, `proxy.ts` to prenosi u header, a `lib/queries.ts` vraća skicu samo prijavljenom korisniku i bez cachea. `admin/PreviewFollow` javlja koje se polje uređuje, a `PreviewTarget` pregled pomakne do tog teksta. Klik na tekst odgovora u pregledu otvara ga u ladici (`admin/AnswerEditor`).
+- **Prazna baza:** u produkciji početne tekstove upisuje `onInit` (`seed/content.ts`), u devu `make seed`. Čim početna postoji, ne diraju se.
+
 ## 5. Prava pristupa
 | Kolekcija | Javnost | Urednik | Vlasnik |
 |---|---|---|---|
-| `pages` | objavljene | sve | sve |
-| `media`, `home`, `site-settings` | čitanje (bez `inquiryNotifyTo`) | sve | sve |
+| `pages`, `services`, `home`, `interface`, `site-settings` | objavljeno (bez `inquiryNotifyTo`) | sve | sve |
+| `media`, `subjects` | čitanje | sve | sve |
 | `inquiries` | samo slanje kroz formu | ništa | sve |
 | `users` | ništa | samo sebe | sve |
 
 Prvi korisnik na praznoj bazi postaje vlasnik. U produkciji su `/admin` i `/api` dodatno iza lozinke u Caddyju.
 
-## 6. Kontakt forma
+## 6. Upit
+Obrazac je na dnu početne (`#upit`). Dovoljan je telefon ili e-mail; uz odabranu rečenicu poruka nije obavezna.
 Provjera na serveru, skriveno polje i najmanje vrijeme ispunjavanja protiv botova, najviše 5 upita na sat po IP adresi (u memoriji, za jedan container). Upit se sprema, pa vlasnik dobije e-mail; ako slanje ne uspije, upit ostaje spremljen.
 
 ## 7. Odstupanja i odluke
 | Datum | Odluka | Razlog |
 |---|---|---|
-| | | |
+| 2026-12-29 | Nema zasebne stranice Kontakt | odabrana rečenica se prenosi u obrazac na istoj stranici |
+| 2026-12-29 | Sučelje admina samo na hrvatskom | vlasnik je iz Hrvatske; sadržaj ostaje dvojezičan |
+| 2026-12-29 | Početna migracija ponovno generirana | produkcija još nije postojala |

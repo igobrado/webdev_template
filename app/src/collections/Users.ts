@@ -17,10 +17,10 @@ const ownerExceptSelf: Access = ({ req: { user } }) =>
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: {
-    singular: { hr: 'Korisnik', en: 'User' },
-    plural: { hr: 'Korisnici', en: 'Users' },
+    singular: 'Korisnik',
+    plural: 'Korisnici',
   },
-  admin: { useAsTitle: 'email', group: { hr: 'Postavke', en: 'Settings' } },
+  admin: { useAsTitle: 'email', group: false, hideAPIURL: true },
   auth: {
     maxLoginAttempts: 5,
     lockTime: 15 * 60 * 1000,
@@ -34,24 +34,21 @@ export const Users: CollectionConfig = {
     unlock: isOwner,
   },
   fields: [
-    { name: 'name', type: 'text', label: { hr: 'Ime', en: 'Name' } },
+    { name: 'name', type: 'text', label: 'Ime' },
     {
       name: 'role',
       type: 'select',
       required: true,
       defaultValue: 'editor',
       saveToJWT: true,
-      label: { hr: 'Uloga', en: 'Role' },
+      label: 'Uloga',
       admin: {
         position: 'sidebar',
-        description: {
-          hr: 'Vlasnik jedini vidi upite i upravlja korisnicima.',
-          en: 'Only the owner sees enquiries and manages users.',
-        },
+        description: 'Vlasnik jedini vidi upite i upravlja korisnicima.',
       },
       options: [
-        { label: { hr: 'Vlasnik', en: 'Owner' }, value: 'owner' },
-        { label: { hr: 'Urednik', en: 'Editor' }, value: 'editor' },
+        { label: 'Vlasnik', value: 'owner' },
+        { label: 'Urednik', value: 'editor' },
       ],
       access: {
         create: ({ req: { user } }) => !user || isOwnerUser(user),

@@ -1,7 +1,10 @@
 import type { Payload } from 'payload'
 
 import type { Inquiry } from '@/payload-types'
+import { isEmail } from './contact-schema'
 import { absoluteUrl, SITE_NAME } from './site'
+
+const oneLine = (value: string): string => value.replace(/\s+/g, ' ').slice(0, 120)
 
 /**
  * Obavijest vlasniku o novom upitu. Greška slanja se samo logira: upit je već spremljen.
@@ -17,14 +20,15 @@ export async function notifyOwner(payload: Payload, inquiry: Inquiry): Promise<v
   try {
     await payload.sendEmail({
       to,
-      replyTo: inquiry.email,
-      subject: `Novi upit: ${inquiry.name.replace(/\s+/g, ' ')} · ${SITE_NAME}`,
+      // odgovor na poruku ide klijentu ako je ostavio e-mail
+      ...(isEmail(inquiry.contact) && { replyTo: inquiry.contact }),
+      subject: `Novi upit: ${oneLine(inquiry.sentence || inquiry.place || inquiry.contact)} · ${SITE_NAME}`,
       // samo tekst: sadržaj dolazi iz javne forme
       text: [
-        `Ime: ${inquiry.name}`,
-        `E-mail: ${inquiry.email}`,
-        '',
-        inquiry.message,
+        ...(inquiry.sentence ? [inquiry.sentence, ''] : []),
+        `Kontakt: ${inquiry.contact}`,
+        ...(inquiry.place ? [`Mjesto ili čestica: ${inquiry.place}`] : []),
+        ...(inquiry.message ? ['', inquiry.message] : []),
         '',
         `U adminu: ${absoluteUrl(`/admin/collections/inquiries/${inquiry.id}`)}`,
       ].join('\n'),

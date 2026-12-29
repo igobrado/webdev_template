@@ -17,7 +17,7 @@ paths:
 - Unutar hooka proslijedi `req` svakom ugniježđenom pozivu, inače radi izvan transakcije.
 - Kolekcija ili global s javnim sadržajem ima `revalidateAfterChange` (i `revalidateAfterDelete`), inače stranica ostaje na starom sadržaju.
 - Lokalizirano obavezno polje: `validate: requiredInDefaultLocale`, ne `required: true`, da prijevod može doći kasnije.
-- Javna server action: zod provjera, zamka za botove, `rateLimit`, poruke iz rječnika. Uzorak je `contact/actions.ts`.
+- Javna server action: zod provjera, zamka za botove, `rateLimit`, poruke iz CMS-a. Uzorak je `[locale]/actions.ts`.
 - Greška e-maila se logira i ne smije srušiti spremanje. Na adresu iz javne forme ne šalji poštu bez ograničenja (zloupotreba).
 - U logove ne idu osobni podaci ni tajne.
 - Nova env varijabla ide u `.env.example` i `.env.production.example` s komentarom. Čita se pri zahtjevu, ne pri buildu.

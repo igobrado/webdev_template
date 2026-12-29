@@ -3,19 +3,26 @@ import type { CollectionConfig } from 'payload'
 import { authenticated, authenticatedOrPublished } from '@/access'
 import { layoutBlocks } from '@/blocks'
 import { slugField } from '@/fields/slug'
+import { autosavedDrafts } from '@/fields/drafts'
 import { requiredInDefaultLocale } from '@/fields/validators'
+import { livePreview } from '@/lib/preview'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/lib/revalidate'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
   labels: {
-    singular: { hr: 'Stranica', en: 'Page' },
-    plural: { hr: 'Stranice', en: 'Pages' },
+    singular: 'Stranica',
+    plural: 'Ostale stranice',
   },
   admin: {
     useAsTitle: 'title',
-    group: { hr: 'Sadržaj', en: 'Content' },
+    group: false,
+    hideAPIURL: true,
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
+    description: 'Tekstualne stranice poput Privatnosti i Impressuma.',
+    livePreview: livePreview(({ slug }) =>
+      typeof slug === 'string' && slug ? { key: 'page', slug } : {},
+    ),
   },
   access: {
     read: authenticatedOrPublished,
@@ -23,20 +30,20 @@ export const Pages: CollectionConfig = {
     update: authenticated,
     delete: authenticated,
   },
-  versions: { drafts: true },
+  versions: { ...autosavedDrafts, maxPerDoc: 30 },
   fields: [
     {
       name: 'title',
       type: 'text',
       localized: true,
       validate: requiredInDefaultLocale,
-      label: { hr: 'Naslov', en: 'Title' },
+      label: 'Naslov',
     },
     {
       name: 'intro',
       type: 'textarea',
       localized: true,
-      label: { hr: 'Uvod', en: 'Intro' },
+      label: 'Uvod',
     },
     layoutBlocks,
     slugField('pages'),
@@ -44,7 +51,14 @@ export const Pages: CollectionConfig = {
       name: 'showInNav',
       type: 'checkbox',
       defaultValue: false,
-      label: { hr: 'Prikaži u izborniku', en: 'Show in navigation' },
+      label: 'Prikaži u izborniku',
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'showInFooter',
+      type: 'checkbox',
+      defaultValue: true,
+      label: 'Prikaži u podnožju',
       admin: { position: 'sidebar' },
     },
   ],

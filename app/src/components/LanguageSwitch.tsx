@@ -10,30 +10,23 @@ type Props = {
   labels: Dictionary['language']
   /** slugovi stranica po jeziku */
   slugs: Record<Locale, string>[]
+  className?: string
 }
 
 // Obični <a>, ne <Link>: promjena jezika mora ponovno renderirati root layout (<html lang>, izbornik).
-export function LanguageSwitch({ locale, labels, slugs }: Props) {
+export function LanguageSwitch({ locale, labels, slugs, className }: Props) {
   const route = useCurrentRoute()
   const slug =
     route?.key === 'page' ? slugs.find((s) => s[locale] === route.params.slug) : undefined
   const paths = slug
     ? alternatePaths('page', { hr: { slug: slug.hr }, en: { slug: slug.en } })
-    : alternatePaths(route && route.key !== 'page' ? route.key : 'home')
+    : alternatePaths('home')
 
-  return (
-    <nav aria-label={labels.label} className="flex gap-4 text-small">
-      {locales.map((l) =>
-        l === locale ? (
-          <span key={l} aria-current="true" className="py-1 text-muted">
-            {labels[l]}
-          </span>
-        ) : (
-          <a key={l} href={paths[l]} hrefLang={l} lang={l} className="py-1 hover:text-accent">
-            {labels[l]}
-          </a>
-        ),
-      )}
-    </nav>
-  )
+  return locales
+    .filter((l) => l !== locale)
+    .map((l) => (
+      <a key={l} href={paths[l]} hrefLang={l} lang={l} className={className}>
+        {labels[l]}
+      </a>
+    ))
 }

@@ -1,3 +1,6 @@
+import { SentenceField as SentenceField_f091f062640b9d75bc1d35485764fdf9 } from '@/components/admin/SentenceField'
+import { AnswerEditor as AnswerEditor_792e0d9c5040c2363359f8b665b087f5 } from '@/components/admin/AnswerEditor'
+import { Questions as Questions_db5494be0bf558c80b7bfe25ada0edf4 } from '@/components/admin/Questions'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -26,10 +29,21 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { AnswerList as AnswerList_7c66c6f236a7181ebc34060b36b1f207 } from '@/components/admin/AnswerList'
+import { Nothing as Nothing_d7912b8554b5952d3ff95a3a27ab8f05 } from '@/components/admin/Nothing'
+import { Icon as Icon_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/components/admin/Brand'
+import { Logo as Logo_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/components/admin/Brand'
+import { Navigation as Navigation_79e6f3105840945c41dd718578a72c4a } from '@/components/admin/Navigation'
+import { Font as Font_9863e62337fc9df999261bf37104a713 } from '@/components/admin/Font'
+import { PreviewFollow as PreviewFollow_b8dd7084dc71366c3ed393645f54c439 } from '@/components/admin/PreviewFollow'
+import { Dashboard as Dashboard_0e7b23c75ea046975e1784ba01f82886 } from '@/components/admin/Dashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/components/admin/SentenceField#SentenceField": SentenceField_f091f062640b9d75bc1d35485764fdf9,
+  "@/components/admin/AnswerEditor#AnswerEditor": AnswerEditor_792e0d9c5040c2363359f8b665b087f5,
+  "@/components/admin/Questions#Questions": Questions_db5494be0bf558c80b7bfe25ada0edf4,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -58,5 +72,13 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "@/components/admin/AnswerList#AnswerList": AnswerList_7c66c6f236a7181ebc34060b36b1f207,
+  "@/components/admin/Nothing#Nothing": Nothing_d7912b8554b5952d3ff95a3a27ab8f05,
+  "@/components/admin/Brand#Icon": Icon_066c562e10ad4e70ff0de1a39f9b91f6,
+  "@/components/admin/Brand#Logo": Logo_066c562e10ad4e70ff0de1a39f9b91f6,
+  "@/components/admin/Navigation#Navigation": Navigation_79e6f3105840945c41dd718578a72c4a,
+  "@/components/admin/Font#Font": Font_9863e62337fc9df999261bf37104a713,
+  "@/components/admin/PreviewFollow#PreviewFollow": PreviewFollow_b8dd7084dc71366c3ed393645f54c439,
+  "@/components/admin/Dashboard#Dashboard": Dashboard_0e7b23c75ea046975e1784ba01f82886,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

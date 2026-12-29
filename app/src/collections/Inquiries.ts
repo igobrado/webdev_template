@@ -5,22 +5,22 @@ import { isOwner, isOwnerUser } from '@/access'
 // Osobni podaci: javnog pristupa nema. Javna forma sprema kroz server action s overrideAccess.
 export const Inquiries: CollectionConfig = {
   slug: 'inquiries',
-  labels: {
-    singular: { hr: 'Upit', en: 'Enquiry' },
-    plural: { hr: 'Upiti', en: 'Enquiries' },
-  },
+  labels: { singular: 'Upit', plural: 'Upiti' },
   admin: {
-    useAsTitle: 'name',
-    group: { hr: 'Upiti', en: 'Enquiries' },
-    defaultColumns: ['name', 'email', 'status', 'createdAt'],
+    useAsTitle: 'contact',
+    group: false,
+    hideAPIURL: true,
+    defaultColumns: ['contact', 'sentence', 'place', 'status', 'createdAt'],
+    description: 'Upiti poslani s obrasca na stranici. Kad odgovorite, promijenite status.',
     hidden: ({ user }) => !isOwnerUser(user),
   },
   defaultSort: '-createdAt',
   access: { read: isOwner, create: isOwner, update: isOwner, delete: isOwner },
   fields: [
-    { name: 'name', type: 'text', required: true, label: { hr: 'Ime', en: 'Name' } },
-    { name: 'email', type: 'email', required: true, label: 'E-mail' },
-    { name: 'message', type: 'textarea', required: true, label: { hr: 'Poruka', en: 'Message' } },
+    { name: 'contact', type: 'text', required: true, label: 'Telefon ili e-mail' },
+    { name: 'sentence', type: 'text', label: 'Odabrana rečenica' },
+    { name: 'place', type: 'text', label: 'Mjesto ili čestica' },
+    { name: 'message', type: 'textarea', label: 'Poruka' },
     {
       name: 'status',
       type: 'select',
@@ -30,15 +30,15 @@ export const Inquiries: CollectionConfig = {
       label: 'Status',
       admin: { position: 'sidebar' },
       options: [
-        { value: 'new', label: { hr: 'Novi', en: 'New' } },
-        { value: 'answered', label: { hr: 'Odgovoreno', en: 'Answered' } },
-        { value: 'closed', label: { hr: 'Zatvoreno', en: 'Closed' } },
+        { value: 'new', label: 'Novi' },
+        { value: 'answered', label: 'Odgovoreno' },
+        { value: 'closed', label: 'Zatvoreno' },
       ],
     },
     {
       name: 'locale',
       type: 'text',
-      label: { hr: 'Jezik forme', en: 'Form language' },
+      label: 'Jezik obrasca',
       admin: { position: 'sidebar', readOnly: true },
     },
   ],

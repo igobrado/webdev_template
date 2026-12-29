@@ -1,1 +1,614 @@
 // Izgled admina. Payloadovi stilovi su u `@layer payload-default`, pa pravila ovdje pobjeđuju bez `!important`.
+// Boje su iste kao na stranici (docs/DESIGN.md).
+:root {
+  --gi-yellow: #ffc800;
+  --gi-ink: #141414;
+  --gi-muted: #5a5a54;
+  --gi-line: #dcdcd6;
+  --gi-soft: #f6f6f2;
+
+  --style-radius-s: 8px;
+  --style-radius-m: 12px;
+  --style-radius-l: 18px;
+  --theme-text: var(--gi-ink);
+  --theme-elevation-50: var(--gi-soft);
+  --theme-elevation-100: #ecece6;
+  --theme-elevation-150: var(--gi-line);
+  --nav-width: 264px;
+}
+
+html {
+  font-size: 14px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gi-ink);
+  outline-offset: 2px;
+}
+
+.gi-logo {
+  width: 280px;
+  max-width: 100%;
+}
+
+.gi-icon {
+  width: 34px;
+}
+
+// prijava
+.template-minimal {
+  background: var(--gi-yellow);
+
+  &__wrap {
+    padding: 40px;
+    border-radius: 28px;
+    background: #fff;
+  }
+}
+
+// izbornik
+.nav {
+  border-right: 0;
+  background: var(--gi-soft);
+}
+
+.gi-nav {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+
+  &__title {
+    margin: 22px 12px 6px;
+    color: var(--gi-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: var(--gi-ink);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      background: #ecece6;
+    }
+
+    &[aria-current] {
+      background: var(--gi-ink);
+      color: #fff;
+    }
+  }
+}
+
+.gi-count {
+  min-width: 24px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--gi-yellow);
+  color: var(--gi-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+// povratak na početnu ploču
+.step-nav__home {
+  width: 40px;
+  height: 28px;
+
+  .gi-icon {
+    width: 40px;
+  }
+}
+
+// gumbi
+.btn {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.btn--style-primary:not(.btn--disabled) {
+  --bg-color: var(--gi-yellow);
+  --color: var(--gi-ink);
+  --hover-bg: var(--gi-ink);
+  --hover-color: #fff;
+}
+
+.btn--withPopup {
+  .btn {
+    border-radius: 999px 0 0 999px;
+  }
+
+  .popup-button {
+    border-radius: 0 999px 999px 0;
+  }
+}
+
+// polja
+.field-type {
+  .field-label {
+    color: var(--gi-ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  input[type='text'],
+  input[type='email'],
+  input[type='password'],
+  textarea,
+  .textarea-outer {
+    font-size: 15px;
+  }
+}
+
+.field-description {
+  color: var(--gi-muted);
+  font-size: 13px;
+}
+
+.tabs-field__tab-button {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+// početna ploča
+.gi-dash {
+  padding-block: 32px 64px;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 46px);
+      font-weight: 650;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+  }
+
+  &__columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+    align-items: start;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    text-decoration: none;
+  }
+}
+
+.gi-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--gi-ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+
+  &:hover {
+    background: var(--gi-yellow);
+    color: var(--gi-ink);
+  }
+}
+
+.gi-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  gap: 12px;
+}
+
+.gi-card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  height: 100%;
+  min-height: 116px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--gi-soft);
+  color: var(--gi-ink);
+  transition: background 150ms;
+
+  strong {
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  span {
+    color: var(--gi-muted);
+    font-size: 14px;
+  }
+
+  &:hover {
+    background: var(--gi-yellow);
+
+    span {
+      color: var(--gi-ink);
+    }
+  }
+}
+
+// početna stranica se mijenja najčešće
+.gi-cards li:first-child .gi-card {
+  background: var(--gi-yellow);
+
+  span {
+    color: var(--gi-ink);
+  }
+
+  &:hover {
+    background: var(--gi-ink);
+
+    strong,
+    span {
+      color: #fff;
+    }
+  }
+}
+
+.gi-panel {
+  padding: 24px;
+  border: 1px solid var(--gi-line);
+  border-radius: 20px;
+
+  h2 {
+    margin: 0 0 10px;
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin: 0;
+    color: var(--gi-muted);
+    font-size: 15px;
+  }
+}
+
+.gi-list li + li {
+  border-top: 1px solid var(--gi-line);
+}
+
+.gi-list a {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  color: var(--gi-ink);
+  font-size: 15px;
+
+  strong {
+    font-weight: 600;
+  }
+
+  span {
+    color: var(--gi-muted);
+    font-size: 14px;
+  }
+
+  &:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+// Pitanja i odgovori
+.gi-questions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  align-items: start;
+  gap: 16px;
+
+  &__intro {
+    max-width: 62ch;
+    margin: 0 0 24px;
+    font-size: 16px;
+
+    a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+.gi-question {
+  padding: 20px;
+  border: 1px solid var(--gi-line);
+  border-radius: 20px;
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin-bottom: 8px;
+
+    a {
+      font-size: 14px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .gi-move {
+      margin-left: auto;
+    }
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+
+  mark {
+    padding: 0 8px 2px;
+    border-radius: 8px;
+    background: var(--gi-ink);
+    color: #fff;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid var(--gi-line);
+
+    > a {
+      display: grid;
+      flex: 1;
+      gap: 2px;
+      padding: 12px 0;
+      color: var(--gi-ink);
+      font-size: 16px;
+
+      strong {
+        font-weight: 600;
+      }
+
+      span {
+        color: var(--gi-muted);
+        font-size: 14px;
+      }
+
+      &:hover strong {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+
+    em {
+      margin-left: 8px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--gi-yellow);
+      color: var(--gi-ink);
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 600;
+    }
+  }
+
+  &__add {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0 16px;
+    border-radius: 12px;
+    background: var(--gi-soft);
+    color: var(--gi-ink);
+    font-size: 15px;
+    font-weight: 600;
+
+    &:hover {
+      background: var(--gi-yellow);
+    }
+  }
+}
+
+.gi-move {
+  display: inline-flex;
+  gap: 4px;
+
+  button {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--gi-soft);
+    color: var(--gi-ink);
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--gi-yellow);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+}
+
+// rečenica koja se popunjava na mjestu
+.gi-sentence {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--gi-yellow);
+
+  &__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+
+  select,
+  &__subject {
+    min-height: 44px;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--gi-ink);
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  select {
+    cursor: pointer;
+  }
+
+  span.gi-sentence__subject {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  &__subject,
+  select.gi-sentence__subject {
+    background: var(--gi-ink);
+    color: #fff;
+  }
+
+  input[type='text'] {
+    width: 100%;
+    height: 52px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--gi-ink);
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  &__error {
+    color: #8f1010;
+    font-weight: 600;
+  }
+}
+
+// popis odgovora na kartici Odgovor
+.gi-answers {
+  margin-bottom: 24px;
+
+  h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin: 4px 0 12px;
+    color: var(--gi-muted);
+    font-size: 14px;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    border-top: 1px solid var(--gi-line);
+  }
+
+  button {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    background: none;
+    color: var(--gi-ink);
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--gi-yellow);
+    }
+
+    strong {
+      font-weight: 600;
+    }
+
+    span {
+      font-size: 14px;
+    }
+  }
+}
+
+// proziran u zadanom izgledu, pa se kroz njega vidi žuta ploča s rečenicom
+.doc-controls {
+  background: #fff;
+}
+
+// odgovor se uređuje u lijevoj polovici, da pregled uživo desno ostane vidljiv
+@media (min-width: 1100px) {
+  .doc-drawer:has(.gi-sentence) {
+    .drawer__blur-bg {
+      display: none;
+    }
+
+    .drawer__close {
+      order: 2;
+      width: auto;
+      flex: 1;
+      background: transparent;
+    }
+
+    .drawer__content {
+      // Payload širinu upisuje u style atribut
+      width: 50vw !important;
+      flex: none;
+      box-shadow: 0 0 40px rgb(0 0 0 / 25%);
+    }
+
+    .drawer__content-children {
+      --gutter-h: 40px;
+    }
+  }
+}

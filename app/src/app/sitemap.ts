@@ -16,7 +16,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = await getPageLinks()
   return [
     ...entries(alternatePaths('home')),
-    ...entries(alternatePaths('contact')),
     ...pages.flatMap(({ slug, updatedAt }) =>
       entries(alternatePaths('page', { hr: { slug: slug.hr }, en: { slug: slug.en } }), updatedAt),
     ),

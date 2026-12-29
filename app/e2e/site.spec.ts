@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const PAGES = ['/', '/o-nama', '/kontakt', '/en', '/en/about', '/en/contact', '/ne-postoji']
+const PAGES = ['/', '/privatnost', '/impressum', '/en', '/en/privacy', '/ne-postoji']
 
 for (const path of PAGES) {
   test(`pristupačnost i raspored: ${path}`, async ({ page }) => {
@@ -27,12 +27,12 @@ for (const path of PAGES) {
 
 test('prebacivač jezika vodi na istu stranicu i mijenja <html lang>', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'O nama' }).click()
-  await expect(page).toHaveURL('/o-nama')
+  await page.getByRole('link', { name: 'Privatnost' }).click()
+  await expect(page).toHaveURL('/privatnost')
   await page.getByRole('link', { name: 'English' }).click()
-  await expect(page).toHaveURL('/en/about')
+  await expect(page).toHaveURL('/en/privacy')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('About us')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy')
 })
 
 test('404 vraća status 404 na jeziku adrese', async ({ page }) => {
@@ -48,13 +48,13 @@ test('404 vraća status 404 na jeziku adrese', async ({ page }) => {
 })
 
 test('SEO: canonical, hreflang, sitemap i redirect s /hr', async ({ page, request, baseURL }) => {
-  await page.goto('/en/about')
-  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `${baseURL}/en/about`)
-  await expect(page.locator('link[hreflang=hr]')).toHaveAttribute('href', `${baseURL}/o-nama`)
+  await page.goto('/en/privacy')
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `${baseURL}/en/privacy`)
+  await expect(page.locator('link[hreflang=hr]')).toHaveAttribute('href', `${baseURL}/privatnost`)
   const sitemap = await (await request.get('/sitemap.xml')).text()
-  expect(sitemap).toContain(`<loc>${baseURL}/o-nama</loc>`)
-  expect(sitemap).toContain(`<loc>${baseURL}/en/about</loc>`)
-  const redirect = await request.get('/hr/kontakt', { maxRedirects: 0 })
+  expect(sitemap).toContain(`<loc>${baseURL}/privatnost</loc>`)
+  expect(sitemap).toContain(`<loc>${baseURL}/en/privacy</loc>`)
+  const redirect = await request.get('/hr/privatnost', { maxRedirects: 0 })
   expect(redirect.status()).toBe(308)
-  expect(new URL(redirect.headers().location, baseURL).pathname).toBe('/kontakt')
+  expect(new URL(redirect.headers().location, baseURL).pathname).toBe('/privatnost')
 })

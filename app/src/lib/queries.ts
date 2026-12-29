@@ -1,25 +1,70 @@
 import { unstable_cache } from 'next/cache'
+import { headers } from 'next/headers'
+import { cache } from 'react'
 
 import type { Locale } from '@/i18n/config'
+import type { User } from '@/payload-types'
 import { getPayloadClient } from './payload'
+import { PREVIEW_HEADER } from './preview'
 import { CONTENT_TAG } from './revalidate'
 
+/** Prava i verzija s kojima se čita: javnost vidi objavljeno, prijavljeni urednik u pregledu i skicu. */
+type Access = { overrideAccess: false; draft?: true; user?: User }
+
+/** Korisnik admina koji gleda pregled uživo; za sve ostale posjete null, bez upita u bazu. */
+const getPreviewUser = cache(async (): Promise<User | null> => {
+  const requestHeaders = await headers()
+  if (requestHeaders.get(PREVIEW_HEADER) !== '1') return null
+  const payload = await getPayloadClient()
+  return (await payload.auth({ headers: requestHeaders })).user as User | null
+})
+
+export const isPreview = async (): Promise<boolean> => Boolean(await getPreviewUser())
+
 // Svi upiti za javne stranice idu kroz ovaj file. Rezultati se cacheiraju pod jednim tagom, a svaka izmjena u
-// adminu ga poništava. Stranice su dinamičke, pa build ne treba bazu.
-const cached = <Args extends unknown[], R>(name: string, fn: (...args: Args) => Promise<R>) =>
-  unstable_cache(fn, ['payload', name], { tags: [CONTENT_TAG] })
+// adminu ga poništava. Pregled uživo zaobilazi cache. Stranice su dinamičke, pa build ne treba bazu.
+const query = <Args extends unknown[], R>(
+  name: string,
+  fn: (access: Access, ...args: Args) => Promise<R>,
+) => {
+  const published = unstable_cache(
+    (...args: Args) => fn({ overrideAccess: false }, ...args),
+    ['payload', name],
+    { tags: [CONTENT_TAG] },
+  )
+  return async (...args: Args): Promise<R> => {
+    const user = await getPreviewUser()
+    return user ? fn({ overrideAccess: false, draft: true, user }, ...args) : published(...args)
+  }
+}
 
-export const getHome = cached('home', async (locale: Locale) => {
+export const getHome = query('home', async (access, locale: Locale) => {
   const payload = await getPayloadClient()
-  return payload.findGlobal({ slug: 'home', locale, depth: 1, overrideAccess: false })
+  return payload.findGlobal({ slug: 'home', locale, depth: 1, ...access })
 })
 
-export const getSiteSettings = cached('site-settings', async (locale: Locale) => {
+export const getSiteSettings = query('site-settings', async (access, locale: Locale) => {
   const payload = await getPayloadClient()
-  return payload.findGlobal({ slug: 'site-settings', locale, depth: 1, overrideAccess: false })
+  return payload.findGlobal({ slug: 'site-settings', locale, depth: 1, ...access })
 })
 
-export const getPage = cached('page', async (locale: Locale, slug: string) => {
+export const getInterface = query('interface', async (access, locale: Locale) => {
+  const payload = await getPayloadClient()
+  return payload.findGlobal({ slug: 'interface', locale, depth: 0, ...access })
+})
+
+/** Počeci rečenica i usluge, redom koji je vlasnik složio u adminu. */
+export const getServices = query('services', async (access, locale: Locale) => {
+  const payload = await getPayloadClient()
+  const options = { locale, depth: 0, pagination: false, sort: '_order', ...access } as const
+  const [subjects, services] = await Promise.all([
+    payload.find({ collection: 'subjects', ...options }),
+    payload.find({ collection: 'services', ...options }),
+  ])
+  return { subjects: subjects.docs, services: services.docs }
+})
+
+export const getPage = query('page', async (access, locale: Locale, slug: string) => {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'pages',
@@ -27,7 +72,7 @@ export const getPage = cached('page', async (locale: Locale, slug: string) => {
     where: { slug: { equals: slug } },
     depth: 1,
     limit: 1,
-    overrideAccess: false,
+    ...access,
   })
   return docs[0] ?? null
 })
@@ -36,11 +81,12 @@ export type PageLink = {
   title: Record<Locale, string>
   slug: Record<Locale, string>
   showInNav: boolean
+  showInFooter: boolean
   updatedAt: string
 }
 
 /** Objavljene stranice sa slugom i naslovom na svim jezicima: izbornik, prebacivač jezika, sitemap. */
-export const getPageLinks = cached('page-links', async (): Promise<PageLink[]> => {
+export const getPageLinks = query('page-links', async (access): Promise<PageLink[]> => {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'pages',
@@ -48,8 +94,8 @@ export const getPageLinks = cached('page-links', async (): Promise<PageLink[]> =
     depth: 0,
     pagination: false,
     sort: 'createdAt',
-    select: { title: true, slug: true, showInNav: true, updatedAt: true },
-    overrideAccess: false,
+    select: { title: true, slug: true, showInNav: true, showInFooter: true, updatedAt: true },
+    ...access,
   })
   return docs.flatMap((doc) => {
     // uz locale 'all' lokalizirana polja su objekti po jeziku, što tipovi ne znaju
@@ -61,6 +107,7 @@ export const getPageLinks = cached('page-links', async (): Promise<PageLink[]> =
         slug: { hr: slug.hr, en: slug.en || slug.hr },
         title: { hr: title?.hr ?? slug.hr, en: title?.en || title?.hr || slug.hr },
         showInNav: Boolean(doc.showInNav),
+        showInFooter: Boolean(doc.showInFooter),
         updatedAt: doc.updatedAt,
       },
     ]

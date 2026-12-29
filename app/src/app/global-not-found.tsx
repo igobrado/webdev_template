@@ -5,16 +5,16 @@ import '@/styles/globals.css'
 
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { SiteShell } from '@/components/SiteShell'
-import { getDictionary } from '@/i18n'
 import { localeFromPath } from '@/i18n/routes'
-import { SITE_NAME } from '@/lib/site'
+import { getInterface } from '@/lib/queries'
 
 export const dynamic = 'force-dynamic'
 
 const currentLocale = async () => localeFromPath((await headers()).get('x-pathname') ?? '/')
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: `${getDictionary(await currentLocale()).notFound.title} · ${SITE_NAME}` }
+  const { notFound } = await getInterface(await currentLocale())
+  return { title: notFound?.title }
 }
 
 // 404 za URL-ove koji ne odgovaraju nijednoj ruti; Next ovdje preskače layout.

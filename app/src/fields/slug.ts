@@ -9,15 +9,12 @@ export function slugField(collection: CollectionSlug): TextField {
   return {
     name: 'slug',
     type: 'text',
-    label: { hr: 'Slug (dio URL-a)', en: 'Slug (URL part)' },
+    label: 'Adresa stranice (iza domene)',
     localized: true,
     index: true,
     admin: {
       position: 'sidebar',
-      description: {
-        hr: 'Ostavite prazno i popunit će se iz naslova.',
-        en: 'Leave empty and it will be filled in from the title.',
-      },
+      description: 'Ostavite prazno i popunit će se iz naslova.',
     },
     hooks: {
       beforeValidate: [

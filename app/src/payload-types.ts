@@ -67,9 +67,11 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    services: Service;
+    subjects: Subject;
     pages: Page;
-    inquiries: Inquiry;
     media: Media;
+    inquiries: Inquiry;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -78,9 +80,11 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    services: ServicesSelect<false> | ServicesSelect<true>;
+    subjects: SubjectsSelect<false> | SubjectsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
-    inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -94,10 +98,12 @@ export interface Config {
   globals: {
     home: Home;
     'site-settings': SiteSetting;
+    interface: Interface;
   };
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    interface: InterfaceSelect<false> | InterfaceSelect<true>;
   };
   locale: 'hr' | 'en';
   widgets: {
@@ -129,6 +135,50 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  _order?: string | null;
+  ending?: string | null;
+  button?: string | null;
+  subject: number | Subject;
+  /**
+   * Naziv usluge. Vidi se i u popisu usluga na stranici.
+   */
+  title?: string | null;
+  /**
+   * Dvije-tri rečenice običnim riječima.
+   */
+  explain?: string | null;
+  prepare?: string | null;
+  work?: string | null;
+  done?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Gumb ispod pitanja „Što imate?” na početnoj stranici.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subjects".
+ */
+export interface Subject {
+  id: number;
+  _order?: string | null;
+  label?: string | null;
+  /**
+   * Dolazi iza riječi „Imam”, pa pazite na padež: „Imam kuću”.
+   */
+  word?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Tekstualne stranice poput Privatnosti i Impressuma.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
@@ -137,10 +187,11 @@ export interface Page {
   intro?: string | null;
   layout?: (TextBlock | FeaturesBlock | ContactCtaBlock)[] | null;
   /**
-   * Leave empty and it will be filled in from the title.
+   * Ostavite prazno i popunit će se iz naslova.
    */
   slug?: string | null;
   showInNav?: boolean | null;
+  showInFooter?: boolean | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -212,7 +263,7 @@ export interface ContactCtaBlock {
 export interface Media {
   id: number;
   /**
-   * What the image shows, in one sentence. Leave empty for decorative images.
+   * Što je na slici, u jednoj rečenici. Za čitače ekrana i tražilice; ukrasna slika ostaje prazna.
    */
   alt?: string | null;
   blurDataURL?: string | null;
@@ -271,14 +322,17 @@ export interface Media {
   };
 }
 /**
+ * Upiti poslani s obrasca na stranici. Kad odgovorite, promijenite status.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inquiries".
  */
 export interface Inquiry {
   id: number;
-  name: string;
-  email: string;
-  message: string;
+  contact: string;
+  sentence?: string | null;
+  place?: string | null;
+  message?: string | null;
   status: 'new' | 'answered' | 'closed';
   locale?: string | null;
   updatedAt: string;
@@ -292,7 +346,7 @@ export interface User {
   id: number;
   name?: string | null;
   /**
-   * Only the owner sees enquiries and manages users.
+   * Vlasnik jedini vidi upite i upravlja korisnicima.
    */
   role: 'owner' | 'editor';
   updatedAt: string;
@@ -340,16 +394,24 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'services';
+        value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'subjects';
+        value: number | Subject;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
     | ({
-        relationTo: 'inquiries';
-        value: number | Inquiry;
-      } | null)
-    | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'inquiries';
+        value: number | Inquiry;
       } | null)
     | ({
         relationTo: 'users';
@@ -399,6 +461,35 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  _order?: T;
+  ending?: T;
+  button?: T;
+  subject?: T;
+  title?: T;
+  explain?: T;
+  prepare?: T;
+  work?: T;
+  done?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subjects_select".
+ */
+export interface SubjectsSelect<T extends boolean = true> {
+  _order?: T;
+  label?: T;
+  word?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
@@ -413,6 +504,7 @@ export interface PagesSelect<T extends boolean = true> {
       };
   slug?: T;
   showInNav?: T;
+  showInFooter?: T;
   meta?:
     | T
     | {
@@ -458,19 +550,6 @@ export interface ContactCtaBlockSelect<T extends boolean = true> {
   text?: T;
   id?: T;
   blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "inquiries_select".
- */
-export interface InquiriesSelect<T extends boolean = true> {
-  name?: T;
-  email?: T;
-  message?: T;
-  status?: T;
-  locale?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -547,6 +626,20 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries_select".
+ */
+export interface InquiriesSelect<T extends boolean = true> {
+  contact?: T;
+  sentence?: T;
+  place?: T;
+  message?: T;
+  status?: T;
+  locale?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -611,34 +704,163 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Kartice idu istim redom kao dijelovi stranice, odozgo prema dolje.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home".
  */
 export interface Home {
   id: number;
-  heading?: string | null;
-  intro?: string | null;
-  image?: (number | null) | Media;
-  layout?: (TextBlock | FeaturesBlock | ContactCtaBlock)[] | null;
+  hero?: {
+    /**
+     * Mali tekst iznad velike rečenice.
+     */
+    intro?: string | null;
+    hintBefore?: string | null;
+    hintAfter?: string | null;
+    /**
+     * Zajednička svim rečenicama: „Imam zemljište …”, „Imam kuću …”.
+     */
+    start?: string | null;
+    subjectLabel?: string | null;
+    situationLabel?: string | null;
+  };
+  answer?: {
+    /**
+     * Žuti dio ispred naziva usluge.
+     */
+    lead?: string | null;
+    prepareLabel?: string | null;
+    workLabel?: string | null;
+    doneLabel?: string | null;
+    cta?: string | null;
+  };
+  other?: {
+    button?: string | null;
+    ending?: string | null;
+    /**
+     * Naziv usluge. Vidi se i u popisu usluga na stranici.
+     */
+    title?: string | null;
+    /**
+     * Dvije-tri rečenice običnim riječima.
+     */
+    explain?: string | null;
+    prepare?: string | null;
+    work?: string | null;
+    done?: string | null;
+  };
+  services?: {
+    heading?: string | null;
+  };
+  person?: {
+    heading?: string | null;
+    text?: string | null;
+    /**
+     * Vodoravna, široka barem 1600 px. Bez nje se vidi samo tekst.
+     */
+    photo?: (number | null) | Media;
+  };
+  inquiry?: {
+    headingBefore?: string | null;
+    noteBefore?: string | null;
+    linkBefore?: string | null;
+    messageLabelBefore?: string | null;
+    noteAfter?: string | null;
+    linkAfter?: string | null;
+    messageLabelAfter?: string | null;
+    contactLabel?: string | null;
+    placeLabel?: string | null;
+    submit?: string | null;
+    sending?: string | null;
+    note?: string | null;
+    /**
+     * Vidi se samo ako je telefon upisan u Podacima o firmi.
+     */
+    phoneLead?: string | null;
+    successTitle?: string | null;
+    successText?: string | null;
+  };
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
+ * Telefon, podnožje, tekst za Google i adresa na koju stižu upiti.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
 export interface SiteSetting {
   id: number;
-  contactEmail?: string | null;
-  phone?: string | null;
   /**
-   * If empty, the address from the server configuration is used.
+   * U kartici preglednika i kod dijeljenja poveznice.
+   */
+  siteName: string;
+  /**
+   * Kad je upisan, na stranici se pojave gumbi za poziv.
+   */
+  phone?: string | null;
+  contactEmail?: string | null;
+  /**
+   * Puni naziv firme, adresa i OIB.
+   */
+  footer?: string | null;
+  /**
+   * Ne vidi se na stranici. Ako je prazno, koristi se adresa zadana na serveru.
    */
   inquiryNotifyTo?: string | null;
   seo?: {
+    /**
+     * Do 60 znakova. Naslov početne stranice.
+     */
+    title?: string | null;
+    /**
+     * Jedna-dvije rečenice, do 155 znakova.
+     */
     description?: string | null;
     image?: (number | null) | Media;
   };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Kratki tekstovi koji se ponavljaju na svim stranicama.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "interface".
+ */
+export interface Interface {
+  id: number;
+  nav?: {
+    services?: string | null;
+    person?: string | null;
+    inquiry?: string | null;
+    call?: string | null;
+    /**
+     * Na mobitelu i na ostalim stranicama.
+     */
+    write?: string | null;
+    /**
+     * Vidi se samo kad se posjetitelj kreće tipkovnicom.
+     */
+    skip?: string | null;
+  };
+  errors?: {
+    contact?: string | null;
+    message?: string | null;
+    fix?: string | null;
+    tooFast?: string | null;
+    rateLimit?: string | null;
+    generic?: string | null;
+  };
+  notFound?: {
+    title?: string | null;
+    text?: string | null;
+    home?: string | null;
+  };
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -647,16 +869,68 @@ export interface SiteSetting {
  * via the `definition` "home_select".
  */
 export interface HomeSelect<T extends boolean = true> {
-  heading?: T;
-  intro?: T;
-  image?: T;
-  layout?:
+  hero?:
     | T
     | {
-        text?: T | TextBlockSelect<T>;
-        features?: T | FeaturesBlockSelect<T>;
-        contactCta?: T | ContactCtaBlockSelect<T>;
+        intro?: T;
+        hintBefore?: T;
+        hintAfter?: T;
+        start?: T;
+        subjectLabel?: T;
+        situationLabel?: T;
       };
+  answer?:
+    | T
+    | {
+        lead?: T;
+        prepareLabel?: T;
+        workLabel?: T;
+        doneLabel?: T;
+        cta?: T;
+      };
+  other?:
+    | T
+    | {
+        button?: T;
+        ending?: T;
+        title?: T;
+        explain?: T;
+        prepare?: T;
+        work?: T;
+        done?: T;
+      };
+  services?:
+    | T
+    | {
+        heading?: T;
+      };
+  person?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        photo?: T;
+      };
+  inquiry?:
+    | T
+    | {
+        headingBefore?: T;
+        noteBefore?: T;
+        linkBefore?: T;
+        messageLabelBefore?: T;
+        noteAfter?: T;
+        linkAfter?: T;
+        messageLabelAfter?: T;
+        contactLabel?: T;
+        placeLabel?: T;
+        submit?: T;
+        sending?: T;
+        note?: T;
+        phoneLead?: T;
+        successTitle?: T;
+        successText?: T;
+      };
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -666,15 +940,56 @@ export interface HomeSelect<T extends boolean = true> {
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
-  contactEmail?: T;
+  siteName?: T;
   phone?: T;
+  contactEmail?: T;
+  footer?: T;
   inquiryNotifyTo?: T;
   seo?:
     | T
     | {
+        title?: T;
         description?: T;
         image?: T;
       };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "interface_select".
+ */
+export interface InterfaceSelect<T extends boolean = true> {
+  nav?:
+    | T
+    | {
+        services?: T;
+        person?: T;
+        inquiry?: T;
+        call?: T;
+        write?: T;
+        skip?: T;
+      };
+  errors?:
+    | T
+    | {
+        contact?: T;
+        message?: T;
+        fix?: T;
+        tooFast?: T;
+        rateLimit?: T;
+        generic?: T;
+      };
+  notFound?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        home?: T;
+      };
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

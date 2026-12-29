@@ -1,0 +1,17 @@
+# Faza 1: Rečenica
+
+Stranica po prijedlogu 1, na kojoj vlasnik sam uređuje svaki tekst.
+
+| # | Task | Ovisi o | Status |
+|---|---|---|---|
+| 01 | [Stranica i CMS](01-stranica-i-cms.md) | – | done |
+| 02 | [Stvarni sadržaj](02-stvarni-sadrzaj.md) | 01 | todo |
+
+## Bilješke
+- **01:** što još nedostaje na stranici ispisuje početna ploča admina
+
+## Odstupanja
+- Prototip ima mjesto za fotografiju; stranica ga prikazuje tek kad se fotografija učita. Isto vrijedi za gumbe za poziv i telefon.
+
+## Otvorena pitanja
+- Vidi [docs/PROJECT.md](../../docs/PROJECT.md)
