@@ -6,6 +6,8 @@ Stranica po prijedlogu 1, na kojoj vlasnik sam uređuje svaki tekst.
 |---|---|---|---|
 | 01 | [Stranica i CMS](01-stranica-i-cms.md) | – | done |
 | 02 | [Stvarni sadržaj](02-stvarni-sadrzaj.md) | 01 | todo |
+| 03 | [Iskustva, predstavljanje i priče](03-iskustva-i-price.md) | 01 | done |
+| 04 | [Pronalaženje na Googleu](04-google.md) | 03 | done |
 
 ## Bilješke
 - **01:** što još nedostaje na stranici ispisuje početna ploča admina

@@ -3,10 +3,12 @@ import type { CollectionConfig, TextField } from 'payload'
 import { authenticated, authenticatedOrPublished } from '@/access'
 import { answerFields, endingField } from '@/fields/answer'
 import { autosavedDrafts } from '@/fields/drafts'
-import { text } from '@/fields/text'
+import { slugField } from '@/fields/slug'
+import { longText, text } from '@/fields/text'
 import { buttonFromEnding } from '@/lib/ending'
 import { livePreview } from '@/lib/preview'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/lib/revalidate'
+import { slugify } from '@/lib/slugify'
 
 /** Ne prikazuje se: nastaje iz rečenice, pa se isti tekst ne upisuje dvaput. */
 const buttonField = {
@@ -18,6 +20,26 @@ const buttonField = {
       ({ siblingData, value }) =>
         siblingData.ending === undefined ? value : buttonFromEnding(siblingData.ending) || null,
     ],
+  },
+} as TextField
+
+/** Nastaje pri prvoj objavi, a ne dok se naslov još tipka; poslije se ne mijenja jer Google pamti adresu. */
+const serviceSlug = {
+  ...slugField('services'),
+  label: 'Adresa stranice usluge',
+  hooks: {
+    beforeValidate: [
+      ({ value, data }) => {
+        if (typeof value === 'string' && value.trim()) return slugify(value)
+        const title = data?.pageTitle || data?.title
+        return data?._status === 'published' && title ? slugify(title) : value
+      },
+    ],
+  },
+  admin: {
+    position: 'sidebar',
+    description:
+      'Popuni se sama pri prvoj objavi. Poslije je ne mijenjajte jer Google pamti adresu.',
   },
 } as TextField
 
@@ -62,6 +84,27 @@ export const Services: CollectionConfig = {
       ],
     },
     { type: 'collapsible', label: '2. Stranica odgovara', fields: answerFields },
+    {
+      type: 'collapsible',
+      label: '3. Stranica usluge, za Google',
+      admin: {
+        initCollapsed: true,
+        description:
+          'Svaka usluga ima i svoju stranicu s istim odgovorom, da je ljudi mogu pronaći.',
+      },
+      fields: [
+        text('pageTitle', 'Naslov stranice', {
+          optional: true,
+          placeholder: 'Parcelacija zemljišta',
+          help: 'Riječi koje bi netko upisao u Google. Ako je prazno, koristi se naziv usluge.',
+        }),
+        longText('more', 'Dodatni tekst', {
+          optional: true,
+          help: 'Što klijenti najčešće pitaju o ovoj usluzi. Vidi se samo na stranici usluge.',
+        }),
+      ],
+    },
+    serviceSlug,
   ],
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
 }

@@ -9,7 +9,10 @@ export const PREVIEW_HEADER = 'x-preview'
 /** Usluga koja je na početnoj odmah odabrana. */
 export const SERVICE_PARAM = 'usluga'
 
-type Target = { key?: RouteKey; slug?: string; service?: number | string }
+/** Mjesto priče na stranici, da pregled otvori baš nju. */
+export const storyAnchor = (id: number): string => `prica-${id}`
+
+type Target = { key?: RouteKey; slug?: string; service?: number | string; section?: string }
 
 /** Pregled uživo pored forme u adminu. */
 export const livePreview = (
@@ -17,11 +20,11 @@ export const livePreview = (
 ): LivePreviewConfig => ({
   openByDefault: true,
   url: ({ data, locale }) => {
-    const { key = 'home', slug, service } = target(data)
+    const { key = 'home', slug, service, section } = target(data)
     const code = isLocale(locale?.code) ? locale.code : defaultLocale
     const params = new URLSearchParams({ [PREVIEW_PARAM]: '1' })
     if (service) params.set(SERVICE_PARAM, String(service))
-    return `${href(code, key, { slug })}?${params}`
+    return `${href(code, key, { slug })}?${params}${section ? `#${section}` : ''}`
   },
 })
 

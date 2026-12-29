@@ -2,7 +2,18 @@ import type { Payload } from 'payload'
 
 import { SITE_NAME } from '@/lib/site'
 import { lex } from './lexical'
-import { home, interfaceTexts, pages, services, settings, subjects, type PageText } from './texts'
+import {
+  home,
+  interfaceTexts,
+  pages,
+  services,
+  settings,
+  stories,
+  storiesPage,
+  subjects,
+  testimonials,
+  type PageText,
+} from './texts'
 
 const context = { disableRevalidate: true }
 const _status = 'published' as const
@@ -26,6 +37,50 @@ const pageFields = ({ body, ...rest }: PageText) => ({
   ...rest,
   layout: [{ blockType: 'text' as const, content: lex(body) as never }],
 })
+
+/** Predlošci iskustava i priča. Ostaju skice: stvarne izjave i slučajeve upisuje i objavljuje vlasnik. */
+export async function seedExamples(payload: Payload): Promise<void> {
+  const draft = { draft: true, context } as const
+  if ((await payload.count({ collection: 'testimonials' })).totalDocs === 0) {
+    for (const { hr, en } of testimonials) {
+      const { id } = await payload.create({
+        collection: 'testimonials',
+        locale: 'hr',
+        data: hr,
+        ...draft,
+      })
+      await payload.update({ collection: 'testimonials', id, locale: 'en', data: en, ...draft })
+    }
+  }
+  if ((await payload.count({ collection: 'stories' })).totalDocs === 0) {
+    for (const { service, text } of stories) {
+      const found = await payload.find({
+        collection: 'services',
+        locale: 'hr',
+        where: { title: { equals: service } },
+        limit: 1,
+        depth: 0,
+      })
+      const { id } = await payload.create({
+        collection: 'stories',
+        locale: 'hr',
+        data: { ...text.hr, service: found.docs[0]?.id },
+        ...draft,
+      })
+      await payload.update({ collection: 'stories', id, locale: 'en', data: text.en, ...draft })
+    }
+  }
+  const page = await payload.findGlobal({ slug: 'stories-page', depth: 0 })
+  if (page.createdAt) return
+  for (const locale of ['hr', 'en'] as const) {
+    await payload.updateGlobal({
+      slug: 'stories-page',
+      locale,
+      data: { ...storiesPage[locale], _status },
+      context,
+    })
+  }
+}
 
 /**
  * Upisuje početne tekstove u praznu bazu. Čim početna postoji, ne radi ništa: sadržaj je od tada vlasnikov.
@@ -54,22 +109,24 @@ export async function seedContent(payload: Payload): Promise<void> {
       })
       ids[key] = doc.id
     }
-    for (const { subject, text } of services) {
+    for (const { subject, pageTitle, text } of services) {
       const doc = await payload.create({
         collection: 'services',
         locale: 'hr',
-        data: { ...text.hr, subject: ids[subject], _status },
+        data: { ...text.hr, pageTitle: pageTitle.hr, subject: ids[subject], _status },
         context,
       })
       await payload.update({
         collection: 'services',
         id: doc.id,
         locale: 'en',
-        data: { ...text.en, _status },
+        data: { ...text.en, pageTitle: pageTitle.en, _status },
         context,
       })
     }
   }
+
+  await seedExamples(payload)
 
   for (const { hr, en } of pages) {
     const existing = await payload.count({

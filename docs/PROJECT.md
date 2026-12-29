@@ -11,7 +11,9 @@
 ## Opseg
 | Stranica | Svrha | Tko uređuje |
 |---|---|---|
-| Početna | rečenica, odgovor, popis usluga, tko dolazi, upit | vlasnik i urednik |
+| Početna | rečenica, odgovor, popis usluga, predstavljanje, iskustva klijenata, upit | vlasnik i urednik |
+| Stranice usluga | odgovor na vlastitoj adresi, za tražilice | vlasnik i urednik |
+| Priče s terena | riješeni problemi, svaki s poveznicom na istu rečenicu | vlasnik i urednik |
 | Privatnost, Impressum | obvezni podaci | vlasnik i urednik |
 | Nove tekstualne stranice | po potrebi, slažu se od blokova | vlasnik i urednik |
 
@@ -30,6 +32,8 @@
 - **Pravno:** Privatnost i Impressum su predlošci i prije objave ih treba provjeriti
 
 ## Otvorena pitanja
+- Tko je ovlašteni inženjer i broj ovlaštenja; koja mjesta firma pokriva; pristup Google profilu
+- Stvarna iskustva klijenata (uz pristanak) i priče; u adminu su samo predlošci
 - Podaci u uglatim zagradama; popis je na početnoj ploči admina
 - Jesu li opisi usluga stručno točni (treba potvrditi ovlašteni geodet)
 - Nudi li se legalizacija i postoji li izvorni vektorski logo

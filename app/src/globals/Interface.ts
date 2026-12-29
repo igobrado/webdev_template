@@ -30,6 +30,9 @@ export const Interface: GlobalConfig = {
         section('nav', 'Izbornik i gumbi', 'Vrh stranice i traka na dnu mobitela.', [
           text('services', 'Poveznica na usluge'),
           text('person', 'Poveznica na „Tko dolazi”'),
+          text('stories', 'Poveznica na priče', {
+            help: 'Vidi se kad je objavljena barem jedna priča.',
+          }),
           text('inquiry', 'Poveznica na upit'),
           text('call', 'Gumb za poziv'),
           text('write', 'Gumb za upit', { help: 'Na mobitelu i na ostalim stranicama.' }),

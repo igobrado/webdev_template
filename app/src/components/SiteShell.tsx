@@ -5,7 +5,14 @@ import { getDictionary } from '@/i18n'
 import { htmlLang, type Locale } from '@/i18n/config'
 import { homeSection, href } from '@/i18n/routes'
 import { telHref } from '@/lib/phone'
-import { getInterface, getPageLinks, getSiteSettings, isPreview } from '@/lib/queries'
+import {
+  getInterface,
+  getPageLinks,
+  getServiceLinks,
+  getSiteSettings,
+  getStories,
+  isPreview,
+} from '@/lib/queries'
 import { archivo } from '@/styles/font'
 import { LanguageSwitch } from './LanguageSwitch'
 import { PreviewRefresh } from './PreviewRefresh'
@@ -19,10 +26,12 @@ const barLink =
 /** Cijeli dokument oko sadržaja: <html>, zaglavlje i podnožje. Koriste ga layout i global-not-found. */
 export async function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
   const dict = getDictionary(locale)
-  const [settings, { nav }, pages, preview] = await Promise.all([
+  const [settings, { nav }, pages, services, stories, preview] = await Promise.all([
     getSiteSettings(locale),
     getInterface(locale),
     getPageLinks(),
+    getServiceLinks(),
+    getStories(locale),
     isPreview(),
   ])
   const pageLink = (page: (typeof pages)[number], className: string) => (
@@ -71,6 +80,11 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
             <a href={homeSection(locale, 'tko')} className={navLink}>
               {nav?.person}
             </a>
+            {stories.length > 0 && (
+              <Link href={href(locale, 'stories')} className={navLink}>
+                {nav?.stories}
+              </Link>
+            )}
             <a href={homeSection(locale, 'upit')} className={navLink}>
               {nav?.inquiry}
             </a>
@@ -100,7 +114,7 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
             <LanguageSwitch
               locale={locale}
               labels={dict.language}
-              slugs={pages.map((p) => p.slug)}
+              slugs={{ page: pages.map((p) => p.slug), service: services.map((s) => s.slug) }}
               className={footerLink}
             />
           </nav>

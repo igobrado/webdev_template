@@ -7,6 +7,7 @@ Na stranici nema više nijednog podatka u uglatim zagradama.
 
 ## Opseg
 - Podaci firme, telefon, fotografija s terena
+- Predstavljanje vlasnika, stvarna iskustva klijenata (uz pristanak) i prve priče
 - Stručna provjera opisa usluga i pravna provjera Privatnosti i Impressuma
 
 ## Nije u opsegu

@@ -69,6 +69,8 @@ export interface Config {
   collections: {
     services: Service;
     subjects: Subject;
+    testimonials: Testimonial;
+    stories: Story;
     pages: Page;
     media: Media;
     inquiries: Inquiry;
@@ -82,6 +84,8 @@ export interface Config {
   collectionsSelect: {
     services: ServicesSelect<false> | ServicesSelect<true>;
     subjects: SubjectsSelect<false> | SubjectsSelect<true>;
+    testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
+    stories: StoriesSelect<false> | StoriesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
@@ -97,11 +101,13 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('hr' | 'en') | ('hr' | 'en')[];
   globals: {
     home: Home;
+    'stories-page': StoriesPage;
     'site-settings': SiteSetting;
     interface: Interface;
   };
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
+    'stories-page': StoriesPageSelect<false> | StoriesPageSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     interface: InterfaceSelect<false> | InterfaceSelect<true>;
   };
@@ -154,6 +160,18 @@ export interface Service {
   prepare?: string | null;
   work?: string | null;
   done?: string | null;
+  /**
+   * Riječi koje bi netko upisao u Google. Ako je prazno, koristi se naziv usluge.
+   */
+  pageTitle?: string | null;
+  /**
+   * Što klijenti najčešće pitaju o ovoj usluzi. Vidi se samo na stranici usluge.
+   */
+  more?: string | null;
+  /**
+   * Popuni se sama pri prvoj objavi. Poslije je ne mijenjajte jer Google pamti adresu.
+   */
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -174,6 +192,118 @@ export interface Subject {
   word?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  _order?: string | null;
+  /**
+   * Njegovim riječima, bez navodnika. Objavite tek kad klijent pristane.
+   */
+  quote?: string | null;
+  /**
+   * Ime, ili opis poput „vlasnica kuće”.
+   */
+  author?: string | null;
+  detail?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories".
+ */
+export interface Story {
+  id: number;
+  _order?: string | null;
+  title?: string | null;
+  /**
+   * Bez imena klijenta i točne adrese, osim ako je pristao.
+   */
+  place?: string | null;
+  problem?: string | null;
+  work?: string | null;
+  result?: string | null;
+  /**
+   * Nije obavezna. Najbolje vodoravna, široka barem 1200 px.
+   */
+  photo?: (number | null) | Media;
+  /**
+   * Ispod priče se pojavi poveznica na tu rečenicu i odgovor.
+   */
+  service?: (number | null) | Service;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Što je na slici, u jednoj rečenici. Za čitače ekrana i tražilice; ukrasna slika ostaje prazna.
+   */
+  alt?: string | null;
+  blurDataURL?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    xl?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    og?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * Tekstualne stranice poput Privatnosti i Impressuma.
@@ -257,71 +387,6 @@ export interface ContactCtaBlock {
   blockType: 'contactCta';
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  /**
-   * Što je na slici, u jednoj rečenici. Za čitače ekrana i tražilice; ukrasna slika ostaje prazna.
-   */
-  alt?: string | null;
-  blurDataURL?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  sizes?: {
-    thumb?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    card?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    large?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    xl?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    og?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
-}
-/**
  * Upiti poslani s obrasca na stranici. Kad odgovorite, promijenite status.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -402,6 +467,14 @@ export interface PayloadLockedDocument {
         value: number | Subject;
       } | null)
     | ({
+        relationTo: 'testimonials';
+        value: number | Testimonial;
+      } | null)
+    | ({
+        relationTo: 'stories';
+        value: number | Story;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -473,6 +546,9 @@ export interface ServicesSelect<T extends boolean = true> {
   prepare?: T;
   work?: T;
   done?: T;
+  pageTitle?: T;
+  more?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -487,6 +563,36 @@ export interface SubjectsSelect<T extends boolean = true> {
   word?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials_select".
+ */
+export interface TestimonialsSelect<T extends boolean = true> {
+  _order?: T;
+  quote?: T;
+  author?: T;
+  detail?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories_select".
+ */
+export interface StoriesSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  place?: T;
+  problem?: T;
+  work?: T;
+  result?: T;
+  photo?: T;
+  service?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -755,11 +861,21 @@ export interface Home {
   };
   person?: {
     heading?: string | null;
+    /**
+     * Jedna do dvije kratke rečenice ispod naslova.
+     */
     text?: string | null;
     /**
-     * Vodoravna, široka barem 1600 px. Bez nje se vidi samo tekst.
+     * Koliko dugo radite, što najčešće rješavate i kako izgleda posao s vama. Dva-tri kratka odlomka; prazan red počinje novi.
+     */
+    story?: string | null;
+    /**
+     * Najbolje uspravna: vi na terenu, uz instrument. Bez nje se vidi samo tekst.
      */
     photo?: (number | null) | Media;
+  };
+  testimonials?: {
+    heading?: string | null;
   };
   inquiry?: {
     headingBefore?: string | null;
@@ -781,6 +897,31 @@ export interface Home {
     successTitle?: string | null;
     successText?: string | null;
   };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Zajednički svim pričama. Same priče su u izborniku pod „Priče s terena”.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories-page".
+ */
+export interface StoriesPage {
+  id: number;
+  title?: string | null;
+  intro?: string | null;
+  problemLabel?: string | null;
+  workLabel?: string | null;
+  resultLabel?: string | null;
+  /**
+   * Vidi se kad je uz priču odabrana ista situacija na početnoj.
+   */
+  sameLead?: string | null;
+  /**
+   * Iznad gumba za upit.
+   */
+  closing?: string | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -810,6 +951,19 @@ export interface SiteSetting {
    * Ne vidi se na stranici. Ako je prazno, koristi se adresa zadana na serveru.
    */
   inquiryNotifyTo?: string | null;
+  /**
+   * Ne ispisuje se izravno; Google po ovome zna gdje ste i gdje radite.
+   */
+  business?: {
+    street?: string | null;
+    postalCode?: string | null;
+    city?: string | null;
+    /**
+     * Gradovi odvojeni zarezom. Prvi se dodaje u naslove usluga u Googleu.
+     */
+    areas?: string | null;
+    profileUrl?: string | null;
+  };
   seo?: {
     /**
      * Do 60 znakova. Naslov početne stranice.
@@ -836,6 +990,10 @@ export interface Interface {
   nav?: {
     services?: string | null;
     person?: string | null;
+    /**
+     * Vidi se kad je objavljena barem jedna priča.
+     */
+    stories?: string | null;
     inquiry?: string | null;
     call?: string | null;
     /**
@@ -909,7 +1067,13 @@ export interface HomeSelect<T extends boolean = true> {
     | {
         heading?: T;
         text?: T;
+        story?: T;
         photo?: T;
+      };
+  testimonials?:
+    | T
+    | {
+        heading?: T;
       };
   inquiry?:
     | T
@@ -937,6 +1101,23 @@ export interface HomeSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories-page_select".
+ */
+export interface StoriesPageSelect<T extends boolean = true> {
+  title?: T;
+  intro?: T;
+  problemLabel?: T;
+  workLabel?: T;
+  resultLabel?: T;
+  sameLead?: T;
+  closing?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -945,6 +1126,15 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   contactEmail?: T;
   footer?: T;
   inquiryNotifyTo?: T;
+  business?:
+    | T
+    | {
+        street?: T;
+        postalCode?: T;
+        city?: T;
+        areas?: T;
+        profileUrl?: T;
+      };
   seo?:
     | T
     | {
@@ -967,6 +1157,7 @@ export interface InterfaceSelect<T extends boolean = true> {
     | {
         services?: T;
         person?: T;
+        stories?: T;
         inquiry?: T;
         call?: T;
         write?: T;

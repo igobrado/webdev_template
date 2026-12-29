@@ -8,8 +8,8 @@ import { useCurrentRoute } from '@/i18n/useCurrentRoute'
 type Props = {
   locale: Locale
   labels: Dictionary['language']
-  /** slugovi stranica po jeziku */
-  slugs: Record<Locale, string>[]
+  /** slugovi stranica i usluga po jeziku */
+  slugs: Record<'page' | 'service', Record<Locale, string>[]>
   className?: string
 }
 
@@ -17,10 +17,13 @@ type Props = {
 export function LanguageSwitch({ locale, labels, slugs, className }: Props) {
   const route = useCurrentRoute()
   const slug =
-    route?.key === 'page' ? slugs.find((s) => s[locale] === route.params.slug) : undefined
-  const paths = slug
-    ? alternatePaths('page', { hr: { slug: slug.hr }, en: { slug: slug.en } })
-    : alternatePaths('home')
+    route?.key === 'page' || route?.key === 'service'
+      ? slugs[route.key].find((s) => s[locale] === route.params.slug)
+      : undefined
+  const paths =
+    route && slug
+      ? alternatePaths(route.key, { hr: { slug: slug.hr }, en: { slug: slug.en } })
+      : alternatePaths(route?.key === 'stories' ? 'stories' : 'home')
 
   return locales
     .filter((l) => l !== locale)

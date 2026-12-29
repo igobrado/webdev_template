@@ -64,6 +64,58 @@ export const getServices = query('services', async (access, locale: Locale) => {
   return { subjects: subjects.docs, services: services.docs }
 })
 
+/** Izjave klijenata na početnoj, redom iz admina. */
+export const getTestimonials = query('testimonials', async (access, locale: Locale) => {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'testimonials',
+    locale,
+    depth: 0,
+    pagination: false,
+    sort: '_order',
+    ...access,
+  })
+  return docs
+})
+
+export const getStories = query('stories', async (access, locale: Locale) => {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'stories',
+    locale,
+    depth: 1,
+    pagination: false,
+    sort: '_order',
+    ...access,
+  })
+  return docs
+})
+
+export const getStoriesPage = query('stories-page', async (access, locale: Locale) => {
+  const payload = await getPayloadClient()
+  return payload.findGlobal({ slug: 'stories-page', locale, depth: 0, ...access })
+})
+
+export type ServiceLink = { id: number; slug: Record<Locale, string>; updatedAt: string }
+
+/** Objavljene usluge sa slugom na svim jezicima: poveznice, prebacivač jezika, sitemap. */
+export const getServiceLinks = query('service-links', async (access): Promise<ServiceLink[]> => {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'services',
+    locale: 'all',
+    depth: 0,
+    pagination: false,
+    sort: '_order',
+    select: { slug: true, updatedAt: true },
+    ...access,
+  })
+  return docs.flatMap(({ id, updatedAt, ...doc }) => {
+    const slug = doc.slug as unknown as Partial<Record<Locale, string>> | null
+    return slug?.hr ? [{ id, updatedAt, slug: { hr: slug.hr, en: slug.en || slug.hr } }] : []
+  })
+})
+
 export const getPage = query('page', async (access, locale: Locale, slug: string) => {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({

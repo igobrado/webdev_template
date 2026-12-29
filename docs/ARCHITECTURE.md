@@ -19,8 +19,8 @@ Točne verzije su u `app/package.json`. Svi `@payloadcms/*` paketi i `payload` m
 app/                     Next.js + Payload (jedan paket)
   src/app/(frontend)/    javne stranice ([locale] = hr | en)
   src/app/(payload)/     admin i REST API (generira Payload, ne uređuje se)
-  src/collections/       services, subjects, pages, media, inquiries, users
-  src/globals/           home, site-settings, interface
+  src/collections/       services, subjects, testimonials, stories, pages, media, inquiries, users
+  src/globals/           home, stories-page, site-settings, interface
   src/blocks/            blokovi sadržaja; prikaz je u components/Blocks.tsx
   src/access/            pravila pristupa
   src/components/        React komponente; home/ je početna, admin/ sučelje CMS-a
@@ -43,6 +43,8 @@ Hrvatski je zadani i nema prefiks; engleski je pod `/en`. Tablica je u `src/i18n
 | Ključ | HR | EN |
 |---|---|---|
 | `home` | `/` | `/en` |
+| `stories` | `/price-s-terena` | `/en/stories` |
+| `service` | `/usluge/[slug]` | `/en/services/[slug]` |
 | `page` | `/[slug]` | `/en/[slug]` |
 
 `proxy.ts` prepisuje javni URL na `/[locale]/…`. Slug stranice je lokaliziran; prazan prijevod pada na hrvatski.
@@ -58,6 +60,8 @@ CMS odbija slug koji je već ruta aplikacije.
 - **Tekstovi:** svaki vidljivi tekst je u CMS-u. U `i18n/dictionaries` su samo nazivi za čitače ekrana i jezike.
 - **Rečenice:** `lib/sentences.ts` spaja početak (`subjects`), nastavak (`services`) i zajedničko "Nešto drugo" (`home.other`). Koriste ga stranica i obrada upita, pa iz forme dolazi samo ključ rečenice.
 - **Pitanja i odgovori:** ekran `components/admin/Questions` zamjenjuje popis kolekcije `services`; rečenica se popunjava u `SentenceField`, a tekst gumba nastaje iz nje (`lib/ending.ts`).
+- **Iskustva i priče:** dok ništa nije objavljeno, na početnoj nema dijela s iskustvima, a stranica priča vraća 404 i nema je u izborniku. Seed ih upisuje samo kao skice. Popis u adminu je `components/admin/EntryList`.
+- **Tražilice:** svaka objavljena usluga ima stranicu s istim odgovorom; adresa nastaje iz naslova pri prvoj objavi. `lib/business.ts` ispisuje podatke o firmi (schema.org) iz Podataka o firmi, a prvi grad iz polja „Gdje radite” dodaje se u naslove usluga. `robots.txt` dopušta slike pod `/api/media/file/`.
 - **Skice:** usluge, stranice i globali spremaju se sami kao skica; javnost vidi zadnju objavu.
 - **Pregled uživo:** admin otvara stranicu s `?preview=1`, `proxy.ts` to prenosi u header, a `lib/queries.ts` vraća skicu samo prijavljenom korisniku i bez cachea. `admin/PreviewFollow` javlja koje se polje uređuje, a `PreviewTarget` pregled pomakne do tog teksta. Klik na tekst odgovora u pregledu otvara ga u ladici (`admin/AnswerEditor`).
 - **Prazna baza:** u produkciji početne tekstove upisuje `onInit` (`seed/content.ts`), u devu `make seed`. Čim početna postoji, ne diraju se.
@@ -65,7 +69,7 @@ CMS odbija slug koji je već ruta aplikacije.
 ## 5. Prava pristupa
 | Kolekcija | Javnost | Urednik | Vlasnik |
 |---|---|---|---|
-| `pages`, `services`, `home`, `interface`, `site-settings` | objavljeno (bez `inquiryNotifyTo`) | sve | sve |
+| `pages`, `services`, `testimonials`, `stories`, `stories-page`, `home`, `interface`, `site-settings` | objavljeno (bez `inquiryNotifyTo`) | sve | sve |
 | `media`, `subjects` | čitanje | sve | sve |
 | `inquiries` | samo slanje kroz formu | ništa | sve |
 | `users` | ništa | samo sebe | sve |

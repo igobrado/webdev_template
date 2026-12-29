@@ -27,6 +27,7 @@
   --text-display: clamp(38px, 7.6vw, 112px);
   --text-h1: clamp(36px, 5vw, 76px);
   --text-h2: clamp(32px, 4vw, 58px);
+  --text-quote: clamp(23px, 2.5vw, 34px);
   --text-h3: 22px;
   --text-lead: 20px;
   --text-body: 18px;

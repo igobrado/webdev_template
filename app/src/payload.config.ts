@@ -12,11 +12,14 @@ import { Inquiries } from './collections/Inquiries'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Services } from './collections/Services'
+import { Stories } from './collections/Stories'
 import { Subjects } from './collections/Subjects'
+import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
 import { Home } from './globals/Home'
 import { Interface } from './globals/Interface'
 import { SiteSettings } from './globals/SiteSettings'
+import { StoriesPage } from './globals/StoriesPage'
 import { defaultLocale } from './i18n/config'
 import { SITE_NAME } from './lib/site'
 import { migrations } from './migrations'
@@ -60,8 +63,8 @@ const config = buildConfig({
   },
   // jezik sučelja admina
   i18n: { supportedLanguages: { hr }, fallbackLanguage: 'hr' },
-  collections: [Services, Subjects, Pages, Media, Inquiries, Users],
-  globals: [Home, SiteSettings, Interface],
+  collections: [Services, Subjects, Testimonials, Stories, Pages, Media, Inquiries, Users],
+  globals: [Home, StoriesPage, SiteSettings, Interface],
   editor: lexicalEditor(),
   // stranica koristi Local API; REST treba samo adminu
   graphQL: { disable: true },

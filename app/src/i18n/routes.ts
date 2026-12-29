@@ -2,13 +2,18 @@ import { defaultLocale, locales, type Locale } from './config'
 
 // Jedina tablica istine za URL-ove. Javni URL-ovi su lokalizirani, a interno postoji jedan skup ruta pod
 // app/(frontend)/[locale]/. Redoslijed je bitan: `page` hvata sve preostalo, pa mora biti zadnji.
-export const routeKeys = ['home', 'page'] as const
+export const routeKeys = ['home', 'stories', 'service', 'page'] as const
 export type RouteKey = (typeof routeKeys)[number]
 
 type RouteDef = { public: Record<Locale, string>; internal: string }
 
 const ROUTES: Record<RouteKey, RouteDef> = {
   home: { public: { hr: '/', en: '/en' }, internal: '' },
+  stories: { public: { hr: '/price-s-terena', en: '/en/stories' }, internal: '/stories' },
+  service: {
+    public: { hr: '/usluge/[slug]', en: '/en/services/[slug]' },
+    internal: '/services/[slug]',
+  },
   page: { public: { hr: '/[slug]', en: '/en/[slug]' }, internal: '/[slug]' },
 }
 
@@ -22,7 +27,7 @@ export const href = (locale: Locale, key: RouteKey, params?: RouteParams): strin
   fill(ROUTES[key].public[locale], params)
 
 /** Dijelovi početne na koje vode izbornik i gumbi; isti su na svim jezicima. */
-export type HomeSection = 'vrh' | 'usluge' | 'tko' | 'upit'
+export type HomeSection = 'vrh' | 'usluge' | 'tko' | 'iskustva' | 'upit'
 
 export const homeSection = (locale: Locale, section: HomeSection): string =>
   `${href(locale, 'home')}#${section}`

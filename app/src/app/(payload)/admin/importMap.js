@@ -1,6 +1,8 @@
 import { SentenceField as SentenceField_f091f062640b9d75bc1d35485764fdf9 } from '@/components/admin/SentenceField'
 import { AnswerEditor as AnswerEditor_792e0d9c5040c2363359f8b665b087f5 } from '@/components/admin/AnswerEditor'
 import { Questions as Questions_db5494be0bf558c80b7bfe25ada0edf4 } from '@/components/admin/Questions'
+import { TestimonialList as TestimonialList_0d9c4c5fb451a747a7f196f6c27aec85 } from '@/components/admin/EntryList'
+import { StoryList as StoryList_0d9c4c5fb451a747a7f196f6c27aec85 } from '@/components/admin/EntryList'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -44,6 +46,8 @@ export const importMap = {
   "@/components/admin/SentenceField#SentenceField": SentenceField_f091f062640b9d75bc1d35485764fdf9,
   "@/components/admin/AnswerEditor#AnswerEditor": AnswerEditor_792e0d9c5040c2363359f8b665b087f5,
   "@/components/admin/Questions#Questions": Questions_db5494be0bf558c80b7bfe25ada0edf4,
+  "@/components/admin/EntryList#TestimonialList": TestimonialList_0d9c4c5fb451a747a7f196f6c27aec85,
+  "@/components/admin/EntryList#StoryList": StoryList_0d9c4c5fb451a747a7f196f6c27aec85,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,

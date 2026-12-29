@@ -1,9 +1,21 @@
 import * as migration_20261229_095055_initial from './20261229_095055_initial';
+import * as migration_20261229_104810_price_i_iskustva from './20261229_104810_price_i_iskustva';
+import * as migration_20261229_115005_stranice_usluga from './20261229_115005_stranice_usluga';
 
 export const migrations = [
   {
     up: migration_20261229_095055_initial.up,
     down: migration_20261229_095055_initial.down,
-    name: '20261229_095055_initial'
+    name: '20261229_095055_initial',
+  },
+  {
+    up: migration_20261229_104810_price_i_iskustva.up,
+    down: migration_20261229_104810_price_i_iskustva.down,
+    name: '20261229_104810_price_i_iskustva',
+  },
+  {
+    up: migration_20261229_115005_stranice_usluga.up,
+    down: migration_20261229_115005_stranice_usluga.down,
+    name: '20261229_115005_stranice_usluga'
   },
 ];

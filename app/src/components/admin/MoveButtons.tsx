@@ -7,7 +7,7 @@ import { useTransition } from 'react'
 export type Movable = { id: number; key?: string | null }
 
 type Props = {
-  collection: 'services' | 'subjects'
+  collection: 'services' | 'subjects' | 'testimonials' | 'stories'
   /** što se pomiče, za čitače ekrana */
   name: string
   item: Movable

@@ -21,6 +21,7 @@ Definirani su u `app/src/styles/globals.css` (`@theme`) i dostupni kao Tailwind 
 |---|---|
 | `text-display` | `clamp(38px, 7.6vw, 112px)`, samo rečenica na prvom ekranu |
 | `text-h1` / `text-h2` / `text-h3` | `clamp(36px, 5vw, 76px)` / `clamp(32px, 4vw, 58px)` / 22 px |
+| `text-quote` | `clamp(23px, 2.5vw, 34px)`, izjave klijenata |
 | `text-lead` / `text-body` / `text-note` | 20 / 18 / 16 px |
 | `--font-body` | Archivo (`next/font`, `src/styles/font.ts`); isti je u adminu |
 
@@ -37,6 +38,9 @@ Definirani su u `app/src/styles/globals.css` (`@theme`) i dostupni kao Tailwind 
 | `SiteShell` | sve stranice | zaglavlje, podnožje i traka za kontakt na dnu mobitela |
 | `home/SentenceContext` | početna | odabrana rečenica; dijele je sve sekcije |
 | `home/SentenceBuilder`, `Answer`, `ServiceList`, `InquiryForm` | početna | rečenica, odgovor, popis, upit |
+| `home/Person` | početna | predstavljanje; uspravna fotografija 4:5, bez nje naslov lijevo i tekst desno |
+| `home/Testimonials` | početna | velike izjave odvojene linijom, bez zvjezdica i kartica; skriveno dok nema objavljenih |
+| stranica `stories` | Priče s terena | naslov i fotografija lijevo, problem, posao i završetak desno |
 | `Button`, `ButtonLink` | | tamni (`ink`) i žuti na crnoj podlozi (`page`), visina 56 px |
 | `Field` | forma | labela iznad, greška ispod polja |
 | `Picture` | slike | srcset, žarišna točka, zamućeni placeholder |

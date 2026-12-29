@@ -4,8 +4,14 @@ import { SERVICE_PARAM } from '@/lib/preview'
 import { sentenceText } from '@/lib/sentences'
 import { useSentence } from './SentenceContext'
 
-/** Popis svih usluga; klik složi rečenicu na vrhu. Bez JavaScripta isto radi poveznica. */
-export function ServiceList({ heading }: { heading?: string | null }) {
+type Props = {
+  heading?: string | null
+  /** adresa stranice usluge po ključu rečenice */
+  pages: Record<string, string>
+}
+
+/** Popis svih usluga: rečenica se složi na vrhu (bez JavaScripta kroz poveznicu), a naziv vodi na stranicu usluge. */
+export function ServiceList({ heading, pages }: Props) {
   const { sentences, pick } = useSentence()
 
   return (
@@ -26,13 +32,22 @@ export function ServiceList({ heading }: { heading?: string | null }) {
                     document.getElementById('vrh')?.scrollIntoView()
                     document.getElementById('recenica')?.focus({ preventScroll: true })
                   }}
-                  className="group block pt-4 pb-4.5"
+                  className="group block pt-4"
                 >
                   <span className="block text-h3 leading-[1.3] font-semibold tracking-[-0.02em] underline-offset-4 group-hover:underline">
                     {sentenceText(s)}
                   </span>
-                  <span className="text-muted">{s.title}</span>
                 </a>
+                {pages[s.key] ? (
+                  <a
+                    href={pages[s.key]}
+                    className="mb-3.5 inline-block py-1 text-muted underline underline-offset-4 hover:text-ink"
+                  >
+                    {s.title}
+                  </a>
+                ) : (
+                  <span className="mb-3.5 inline-block py-1 text-muted">{s.title}</span>
+                )}
               </li>
             ))}
         </ul>

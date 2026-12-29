@@ -8,12 +8,22 @@ export const contentLinks: AdminLink[] = [
   {
     href: global('home'),
     label: 'Početna stranica',
-    hint: 'Naslovi, obrazac i fotografija s terena',
+    hint: 'Naslovi, predstavljanje i obrazac',
   },
   {
     href: collection('services'),
     label: 'Pitanja i odgovori',
     hint: 'Što posjetitelj bira i što mu stranica odgovori',
+  },
+  {
+    href: collection('testimonials'),
+    label: 'Iskustva klijenata',
+    hint: 'Što su klijenti rekli, na početnoj stranici',
+  },
+  {
+    href: collection('stories'),
+    label: 'Priče s terena',
+    hint: 'Problemi koje ste riješili, na zasebnoj stranici',
   },
   {
     href: global('interface'),
@@ -39,4 +49,7 @@ export const companyLinks: AdminLink[] = [
 export const inquiriesHref = collection('inquiries')
 export const usersHref = collection('users')
 export const servicesHref = collection('services')
+export const testimonialsHref = collection('testimonials')
+export const storiesHref = collection('stories')
+export const storiesPageHref = global('stories-page')
 export const subjectsHref = collection('subjects')

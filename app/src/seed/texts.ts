@@ -54,7 +54,10 @@ export const home = {
     person: {
       heading: 'Na teren dolazi [IME I PREZIME]',
       text: '[ZVANJE], ovlaštenje [BROJ OVLAŠTENJA]. Radimo na području [PODRUČJE RADA].',
+      story:
+        'Geodezijom se bavim [BROJ GODINA] godina. Najčešće me zovu zbog [NAJČEŠĆI POSLOVI].\n\nPrije posla pogledam što je upisano i kažem što vam treba, a što ne. [NEŠTO O VAMA]',
     },
+    testimonials: { heading: 'A poslije kažu ovako' },
     inquiry: {
       headingBefore: 'Opišite nam što imate.',
       noteBefore: 'Dovoljne su dvije rečenice.',
@@ -102,7 +105,10 @@ export const home = {
     person: {
       heading: '[IME I PREZIME] comes to the site',
       text: '[ZVANJE], licence [BROJ OVLAŠTENJA]. We work in [PODRUČJE RADA].',
+      story:
+        'I have been a surveyor for [BROJ GODINA] years. People mostly call me about [NAJČEŠĆI POSLOVI].\n\nBefore any work I check what is registered and tell you what you need and what you do not. [NEŠTO O VAMA]',
     },
+    testimonials: { heading: 'And this is what they say afterwards' },
     inquiry: {
       headingBefore: 'Tell us what you have.',
       noteBefore: 'Two sentences are enough.',
@@ -128,6 +134,7 @@ export const interfaceTexts = {
     nav: {
       services: 'Usluge',
       person: 'Tko dolazi',
+      stories: 'Priče',
       inquiry: 'Upit',
       call: 'Nazovite',
       write: 'Pošaljite upit',
@@ -151,6 +158,7 @@ export const interfaceTexts = {
     nav: {
       services: 'Services',
       person: 'Who comes',
+      stories: 'Stories',
       inquiry: 'Enquiry',
       call: 'Call us',
       write: 'Send an enquiry',
@@ -216,9 +224,10 @@ export const subjects: { key: string; text: Both<{ label: string; word: string }
   },
 ]
 
-export const services: { subject: string; text: Both<AnswerText> }[] = [
+export const services: { subject: string; pageTitle: Both<string>; text: Both<AnswerText> }[] = [
   {
     subject: 'land',
+    pageTitle: { hr: 'Parcelacija zemljišta', en: 'Land parcel subdivision' },
     text: {
       hr: answer(
         'Želim ga podijeliti',
@@ -242,6 +251,7 @@ export const services: { subject: string; text: Both<AnswerText> }[] = [
   },
   {
     subject: 'land',
+    pageTitle: { hr: 'Pokazivanje i označavanje međe', en: 'Boundary marking' },
     text: {
       hr: answer(
         'Ne znam gdje mu je međa',
@@ -265,6 +275,10 @@ export const services: { subject: string; text: Both<AnswerText> }[] = [
   },
   {
     subject: 'land',
+    pageTitle: {
+      hr: 'Usklađenje katastra i zemljišne knjige',
+      en: 'Cadastre and land registry alignment',
+    },
     text: {
       hr: answer(
         'Površine se ne slažu',
@@ -288,6 +302,7 @@ export const services: { subject: string; text: Both<AnswerText> }[] = [
   },
   {
     subject: 'house',
+    pageTitle: { hr: 'Upis kuće u katastar', en: 'Registering a house in the cadastre' },
     text: {
       hr: answer(
         'Nema je u katastru',
@@ -311,6 +326,7 @@ export const services: { subject: string; text: Both<AnswerText> }[] = [
   },
   {
     subject: 'house',
+    pageTitle: { hr: 'Upis dogradnje u katastar', en: 'Registering a house extension' },
     text: {
       hr: answer(
         'Dogradili smo je',
@@ -334,6 +350,7 @@ export const services: { subject: string; text: Both<AnswerText> }[] = [
   },
   {
     subject: 'house',
+    pageTitle: { hr: 'Provjera nekretnine prije prodaje', en: 'Property check before a sale' },
     text: {
       hr: answer(
         'Kupac traži uredne papire',
@@ -357,6 +374,7 @@ export const services: { subject: string; text: Both<AnswerText> }[] = [
   },
   {
     subject: 'building',
+    pageTitle: { hr: 'Etažiranje zgrade', en: 'Dividing a building into flats' },
     text: {
       hr: answer(
         'Stanovi nisu razdvojeni',
@@ -380,6 +398,7 @@ export const services: { subject: string; text: Both<AnswerText> }[] = [
   },
   {
     subject: 'building',
+    pageTitle: { hr: 'Snimka postojećeg stanja zgrade', en: 'Survey of an existing building' },
     text: {
       hr: answer(
         'Nacrta više nema',
@@ -403,6 +422,7 @@ export const services: { subject: string; text: Both<AnswerText> }[] = [
   },
   {
     subject: 'project',
+    pageTitle: { hr: 'Geodetska podloga za projektiranje', en: 'Topographic survey for design' },
     text: {
       hr: answer(
         'Arhitekt traži podlogu',
@@ -426,6 +446,7 @@ export const services: { subject: string; text: Both<AnswerText> }[] = [
   },
   {
     subject: 'project',
+    pageTitle: { hr: 'Iskolčenje građevine', en: 'Building set-out' },
     text: {
       hr: answer(
         'Izvođač počinje kopati',
@@ -449,6 +470,7 @@ export const services: { subject: string; text: Both<AnswerText> }[] = [
   },
   {
     subject: 'project',
+    pageTitle: { hr: 'Snimanje vodova', en: 'Utility survey' },
     text: {
       hr: answer(
         'Polažemo vodove',
@@ -472,6 +494,7 @@ export const services: { subject: string; text: Both<AnswerText> }[] = [
   },
   {
     subject: 'project',
+    pageTitle: { hr: 'Geodetska snimka izvedenog stanja', en: 'As-built survey' },
     text: {
       hr: answer(
         'Gradnja je pri kraju',
@@ -494,6 +517,81 @@ export const services: { subject: string; text: Both<AnswerText> }[] = [
     },
   },
 ]
+
+// Predlošci: izjave i slučajevi moraju biti stvarni, pa se upisuju samo kao skice.
+export const testimonials: Both<{ quote: string; author: string; detail: string }>[] = [
+  {
+    hr: { quote: '[IZJAVA KLIJENTA]', author: '[IME KLIJENTA]', detail: '[POSAO I MJESTO]' },
+    en: { quote: '[IZJAVA KLIJENTA]', author: '[IME KLIJENTA]', detail: '[POSAO I MJESTO]' },
+  },
+]
+
+type StoryText = { title: string; place: string; problem: string; work: string; result: string }
+
+export const stories: { service: string; text: Both<StoryText> }[] = [
+  {
+    service: 'Elaborat za evidentiranje zgrade',
+    text: {
+      hr: {
+        title: 'Kuća koje nije bilo u katastru',
+        place: '[MJESTO], [GODINA]',
+        problem:
+          'Kuća je stajala na terenu, a na katastarskom planu je i dalje bilo samo zemljište. [KAKO JE VLASNIK TO OTKRIO]',
+        work: 'Snimili smo kuću i izradili elaborat za upis. [ŠTO JE BILO POSEBNO]',
+        result: '[KAKO JE ZAVRŠILO I KOLIKO JE TRAJALO]',
+      },
+      en: {
+        title: 'The house that was not in the cadastre',
+        place: '[MJESTO], [GODINA]',
+        problem:
+          'The house stood there, but the cadastral map still showed bare land. [KAKO JE VLASNIK TO OTKRIO]',
+        work: 'We surveyed the house and prepared the registration report. [ŠTO JE BILO POSEBNO]',
+        result: '[KAKO JE ZAVRŠILO I KOLIKO JE TRAJALO]',
+      },
+    },
+  },
+  {
+    service: 'Pokazivanje međe',
+    text: {
+      hr: {
+        title: 'Ograda koja je čekala među',
+        place: '[MJESTO], [GODINA]',
+        problem: 'Vlasnik je htio ograditi zemljište, a nije znao gdje mu je međa. [DETALJI]',
+        work: 'Prenijeli smo granicu iz katastra na teren i označili točke. [ŠTO JE BILO POSEBNO]',
+        result: '[KAKO JE ZAVRŠILO I KOLIKO JE TRAJALO]',
+      },
+      en: {
+        title: 'The fence that waited for a boundary',
+        place: '[MJESTO], [GODINA]',
+        problem:
+          'The owner wanted to fence the land but did not know where the boundary was. [DETALJI]',
+        work: 'We transferred the cadastral boundary to the ground and marked the points. [ŠTO JE BILO POSEBNO]',
+        result: '[KAKO JE ZAVRŠILO I KOLIKO JE TRAJALO]',
+      },
+    },
+  },
+]
+
+export const storiesPage = {
+  hr: {
+    title: 'Priče s terena',
+    intro: 'Problemi koje smo riješili. Možda je među njima i vaš.',
+    problemLabel: 'Što je bio problem',
+    workLabel: 'Što smo napravili',
+    resultLabel: 'Kako je završilo',
+    sameLead: 'I vi biste rekli:',
+    closing: 'Imate nešto slično?',
+  },
+  en: {
+    title: 'Stories from the field',
+    intro: 'Problems we have solved. Yours may be among them.',
+    problemLabel: 'What the problem was',
+    workLabel: 'What we did',
+    resultLabel: 'How it ended',
+    sameLead: 'Would you say the same?',
+    closing: 'Do you have something similar?',
+  },
+}
 
 export type PageText = { slug: string; title: string; intro: string; body: string[] }
 

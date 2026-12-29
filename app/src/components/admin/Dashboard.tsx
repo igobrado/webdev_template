@@ -4,37 +4,63 @@ import type { ServerProps } from 'payload'
 
 import { isOwnerUser } from '@/access'
 import { findMissing } from '@/lib/missing'
-import { companyLinks, contentLinks, inquiriesHref } from './links'
+import {
+  companyLinks,
+  contentLinks,
+  inquiriesHref,
+  storiesHref,
+  storiesPageHref,
+  testimonialsHref,
+} from './links'
 
 type Todo = { href: string; place: string; missing: string[] }
 
 /** Što još nedostaje na stranici, po mjestu gdje se upisuje. */
 async function getTodos(payload: ServerProps['payload'], user: ServerProps['user']) {
   const access = { user, overrideAccess: false, draft: true, locale: 'hr', depth: 0 } as const
-  const [home, settings, texts, services, pages] = await Promise.all([
-    payload.findGlobal({ slug: 'home', ...access }),
-    payload.findGlobal({ slug: 'site-settings', ...access }),
-    payload.findGlobal({ slug: 'interface', ...access }),
-    payload.find({ collection: 'services', pagination: false, ...access }),
-    payload.find({ collection: 'pages', pagination: false, ...access }),
-  ])
+  const [home, settings, texts, storiesPage, services, testimonials, stories, pages] =
+    await Promise.all([
+      payload.findGlobal({ slug: 'home', ...access }),
+      payload.findGlobal({ slug: 'site-settings', ...access }),
+      payload.findGlobal({ slug: 'interface', ...access }),
+      payload.findGlobal({ slug: 'stories-page', ...access }),
+      payload.find({ collection: 'services', pagination: false, ...access }),
+      payload.find({ collection: 'testimonials', pagination: false, ...access }),
+      payload.find({ collection: 'stories', pagination: false, ...access }),
+      payload.find({ collection: 'pages', pagination: false, ...access }),
+    ])
   const missing = (value: unknown) => [...findMissing(value)].map(readable)
 
   const todos: Todo[] = [
     {
       href: '/admin/globals/site-settings',
       place: 'Podaci o firmi',
-      missing: [...(settings.phone ? [] : ['Telefon']), ...missing(settings)],
+      missing: [
+        ...(settings.phone ? [] : ['Telefon']),
+        ...(settings.business?.areas ? [] : ['Gdje radite']),
+        ...missing(settings),
+      ],
     },
     {
       href: '/admin/globals/home',
       place: 'Početna stranica',
-      missing: [...missing(home), ...(home.person?.photo ? [] : ['Fotografija s terena'])],
+      missing: [...missing(home), ...(home.person?.photo ? [] : ['Vaša fotografija'])],
     },
     { href: '/admin/globals/interface', place: 'Izbornik i poruke', missing: missing(texts) },
     ...services.docs.map((doc) => ({
       href: `/admin/collections/services/${doc.id}`,
       place: doc.title || 'Rečenica bez odgovora',
+      missing: missing(doc),
+    })),
+    ...testimonials.docs.map((doc) => ({
+      href: `${testimonialsHref}/${doc.id}`,
+      place: 'Iskustvo klijenta',
+      missing: missing(doc),
+    })),
+    { href: storiesPageHref, place: 'Naslovi na pričama', missing: missing(storiesPage) },
+    ...stories.docs.map((doc) => ({
+      href: `${storiesHref}/${doc.id}`,
+      place: `Priča: ${doc.title || 'bez naslova'}`,
       missing: missing(doc),
     })),
     ...pages.docs.map((doc) => ({

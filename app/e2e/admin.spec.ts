@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
 // redom, ne usporedno: istodobne prijave istog korisnika jedna drugoj ponište sesiju
@@ -227,4 +228,64 @@ test('tekst odgovora otvara se klikom u pregledu i s popisa', async ({ page }) =
   await expect(frame.getByRole('heading', { level: 1 })).toHaveText(
     'Imam kuću, a nema je u katastru.',
   )
+})
+
+test('objavljeno iskustvo i priča pojave se na stranici, a skica ne', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await openAdmin(page)
+  const stamp = Date.now()
+  const created: string[] = []
+  const add = async (collection: string, data: object) => {
+    const res = await page.request.post(`/api/${collection}?locale=hr`, { data })
+    expect(res.ok()).toBe(true)
+    created.push(`/api/${collection}/${(await res.json()).doc.id}`)
+  }
+  const services = await (
+    await page.request.get('/api/services?locale=hr&where[title][equals]=Pokazivanje međe')
+  ).json()
+  const story = { problem: 'Problem', work: 'Posao', result: 'Kraj', service: services.docs[0].id }
+  const quote = `Izjava ${stamp}`
+  try {
+    await add('testimonials', { quote, author: 'Ana', detail: 'Test', _status: 'published' })
+    await add('testimonials', { quote: `Skica ${stamp}`, author: 'Ana', _status: 'draft' })
+    await add('stories', { ...story, title: `Priča ${stamp}`, _status: 'published' })
+    await add('stories', { ...story, title: `Skica ${stamp}`, _status: 'draft' })
+
+    const visitor = await (await browser.newContext()).newPage()
+    await visitor.goto('/')
+    await expect(visitor.locator('#iskustva').getByText(quote)).toBeVisible()
+    await expect(visitor.getByText(`Skica ${stamp}`)).toHaveCount(0)
+    await visitor.getByRole('banner').getByRole('link', { name: 'Priče' }).click()
+    await expect(visitor).toHaveURL('/price-s-terena')
+    await expect(visitor.getByRole('heading', { name: `Priča ${stamp}` })).toBeVisible()
+    await expect(visitor.getByText(`Skica ${stamp}`)).toHaveCount(0)
+    const sitemap = await (await visitor.request.get('/sitemap.xml')).text()
+    expect(sitemap).toContain(`<loc>${baseURL}/en/stories</loc>`)
+
+    for (const path of ['/', '/price-s-terena']) {
+      await visitor.setViewportSize({ width: 1280, height: 800 })
+      await visitor.goto(path)
+      const { violations } = await new AxeBuilder({ page: visitor }).analyze()
+      expect(violations.map((v) => v.id)).toEqual([])
+      await visitor.setViewportSize({ width: 320, height: 640 })
+      expect(await visitor.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    }
+
+    await visitor.getByRole('link', { name: 'English' }).click()
+    await expect(visitor).toHaveURL('/en/stories')
+    await visitor.goto('/price-s-terena')
+    await visitor
+      .getByRole('article')
+      .filter({ hasText: `Priča ${stamp}` })
+      .getByRole('link')
+      .click()
+    await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(
+      'Imam zemljište, a ne znam gdje mu je međa.',
+    )
+  } finally {
+    for (const url of created) await page.request.delete(url)
+  }
 })

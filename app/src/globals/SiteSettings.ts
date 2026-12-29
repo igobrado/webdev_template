@@ -53,6 +53,40 @@ export const SiteSettings: GlobalConfig = {
       },
     },
     {
+      name: 'business',
+      type: 'group',
+      label: 'Lokacija',
+      admin: {
+        description: 'Ne ispisuje se izravno; Google po ovome zna gdje ste i gdje radite.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'street', type: 'text', label: 'Ulica i broj', admin: { width: '50%' } },
+            { name: 'postalCode', type: 'text', label: 'Poštanski broj', admin: { width: '20%' } },
+            { name: 'city', type: 'text', label: 'Mjesto', admin: { width: '30%' } },
+          ],
+        },
+        {
+          name: 'areas',
+          type: 'text',
+          label: 'Gdje radite',
+          admin: {
+            placeholder: 'Sisak, Petrinja, Kutina',
+            description: 'Gradovi odvojeni zarezom. Prvi se dodaje u naslove usluga u Googleu.',
+          },
+        },
+        {
+          name: 'profileUrl',
+          type: 'text',
+          label: 'Poveznica na Google profil',
+          validate: (value: string | null | undefined) =>
+            !value || /^https:\/\/\S+$/.test(value) || 'Upišite cijelu adresu, s https://',
+        },
+      ],
+    },
+    {
       name: 'seo',
       type: 'group',
       label: 'Google i dijeljenje',

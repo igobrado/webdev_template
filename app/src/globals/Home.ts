@@ -80,17 +80,31 @@ export const Home: GlobalConfig = {
           'Bijeli dio s popisom. Stavke dolaze iz Pitanja i odgovora.',
           [text('heading', 'Naslov')],
         ),
-        section('person', 'Tko dolazi', 'Osoba koja dolazi na teren.', [
+        section('person', 'Tko dolazi', 'Ovdje se predstavljate posjetitelju.', [
           text('heading', 'Naslov'),
-          longText('text', 'Tekst'),
+          longText('text', 'Zvanje, ovlaštenje i područje rada', {
+            help: 'Jedna do dvije kratke rečenice ispod naslova.',
+          }),
+          longText('story', 'Predstavite se svojim riječima', {
+            help: 'Koliko dugo radite, što najčešće rješavate i kako izgleda posao s vama. Dva-tri kratka odlomka; prazan red počinje novi.',
+          }),
           {
             name: 'photo',
             type: 'upload',
             relationTo: 'media',
-            label: 'Fotografija s terena',
-            admin: { description: 'Vodoravna, široka barem 1600 px. Bez nje se vidi samo tekst.' },
+            label: 'Vaša fotografija',
+            admin: {
+              description:
+                'Najbolje uspravna: vi na terenu, uz instrument. Bez nje se vidi samo tekst.',
+            },
           },
         ]),
+        section(
+          'testimonials',
+          'Iskustva',
+          'Izjave klijenata. Dodaju se u izborniku pod „Iskustva klijenata”, a ovaj dio se vidi kad je barem jedna objavljena.',
+          [text('heading', 'Naslov')],
+        ),
         section('inquiry', 'Upit', 'Obrazac na dnu stranice.', [
           {
             type: 'collapsible',

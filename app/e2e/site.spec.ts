@@ -1,7 +1,15 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const PAGES = ['/', '/privatnost', '/impressum', '/en', '/en/privacy', '/ne-postoji']
+const PAGES = [
+  '/',
+  '/privatnost',
+  '/impressum',
+  '/usluge/upis-kuce-u-katastar',
+  '/en',
+  '/en/privacy',
+  '/ne-postoji',
+]
 
 for (const path of PAGES) {
   test(`pristupačnost i raspored: ${path}`, async ({ page }) => {
@@ -57,4 +65,29 @@ test('SEO: canonical, hreflang, sitemap i redirect s /hr', async ({ page, reques
   const redirect = await request.get('/hr/privatnost', { maxRedirects: 0 })
   expect(redirect.status()).toBe(308)
   expect(new URL(redirect.headers().location, baseURL).pathname).toBe('/privatnost')
+})
+
+test('usluga ima svoju stranicu, povezanu s početnom', async ({ page, request, baseURL }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Elaborat za evidentiranje zgrade' }).click()
+  await expect(page).toHaveURL('/usluge/upis-kuce-u-katastar')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Upis kuće u katastar')
+  await expect(page).toHaveTitle(/^Upis kuće u katastar.* · GeoInfinity$/)
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    `${baseURL}/usluge/upis-kuce-u-katastar`,
+  )
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)
+  expect(data).toMatchObject({ '@type': 'Service', provider: { '@type': 'LocalBusiness' } })
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  expect(sitemap).toContain(`<loc>${baseURL}/usluge/upis-kuce-u-katastar</loc>`)
+
+  await page.getByRole('link', { name: 'Pošaljite nam ovu rečenicu' }).click()
+  await expect(page.locator('#upit').getByRole('heading', { level: 2 })).toHaveText(
+    'Imam kuću, a nema je u katastru.',
+  )
+  await page.goto('/usluge/upis-kuce-u-katastar')
+  await page.getByRole('link', { name: 'English' }).click()
+  await expect(page).toHaveURL('/en/services/registering-a-house-in-the-cadastre')
+  expect((await request.get('/usluge/ne-postoji')).status()).toBe(404)
 })

@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next'
 
-import { locales, type Locale } from '@/i18n/config'
+import { defaultLocale, locales, type Locale } from '@/i18n/config'
 import { alternatePaths } from '@/i18n/routes'
-import { getPageLinks } from '@/lib/queries'
+import { getPageLinks, getServiceLinks, getStories } from '@/lib/queries'
 import { absoluteUrl } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
@@ -13,9 +13,20 @@ const entries = (paths: Record<Locale, string>, lastModified?: string): Metadata
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = await getPageLinks()
+  const [pages, services, stories] = await Promise.all([
+    getPageLinks(),
+    getServiceLinks(),
+    getStories(defaultLocale),
+  ])
   return [
     ...entries(alternatePaths('home')),
+    ...(stories.length > 0 ? entries(alternatePaths('stories')) : []),
+    ...services.flatMap(({ slug, updatedAt }) =>
+      entries(
+        alternatePaths('service', { hr: { slug: slug.hr }, en: { slug: slug.en } }),
+        updatedAt,
+      ),
+    ),
     ...pages.flatMap(({ slug, updatedAt }) =>
       entries(alternatePaths('page', { hr: { slug: slug.hr }, en: { slug: slug.en } }), updatedAt),
     ),
