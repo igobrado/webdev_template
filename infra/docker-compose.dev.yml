@@ -1,0 +1,37 @@
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+
+  app:
+    build:
+      context: ../app
+      target: dev
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /tmp
+    ports:
+      # otvoreno i na kućnoj mreži, za probu s mobitela
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - ../app:/app
+      # ovisnosti i cache žive u volumenima (nakon promjene package.json: make install)
+      - app-node-modules:/app/node_modules
+      - app-next:/app/.next
+    command: sh -c "pnpm install --frozen-lockfile && pnpm dev"
+    # "zdrav" tek kad Next odgovara; `make dev` na to čeka (up --wait)
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/robots.txt >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 200
+      start_period: 20s
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+volumes:
+  app-node-modules:
+  app-next:

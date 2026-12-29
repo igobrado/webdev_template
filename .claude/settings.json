@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "webdev-harness": {
+      "source": { "source": "directory", "path": "./tools/agent-harness" }
+    }
+  },
+  "enabledPlugins": {
+    "agent-skills@webdev-harness": true,
+    "frontend-design@webdev-harness": true,
+    "ui-ux-pro-max@webdev-harness": true,
+    "react@webdev-harness": true,
+    "payload@webdev-harness": true,
+    "postgres@webdev-harness": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(make help)",
+      "Bash(make ps)",
+      "Bash(make lint)",
+      "Bash(make typecheck)",
+      "Bash(make format)",
+      "Bash(make format-check)",
+      "Bash(make check)",
+      "Bash(make types)",
+      "Bash(make importmap)",
+      "Bash(make e2e)",
+      "Bash(make migrate-status)",
+      "Bash(make harness-check)",
+      "Bash(make harness-status)"
+    ],
+    "ask": [
+      "Bash(make deploy *)",
+      "Bash(make deploy)",
+      "Bash(make deploy-env *)",
+      "Bash(make deploy-env)",
+      "Bash(make rollback *)",
+      "Bash(make vps-bootstrap *)",
+      "Bash(make prod-local-restore *)",
+      "Bash(make nuke *)",
+      "Bash(./scripts/deploy*)",
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.production)",
+      "Read(./.env.prod-local)"
+    ]
+  }
+}

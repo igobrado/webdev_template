@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "webdev-harness",
+  "description": "Agent harness for this repository: plugins loaded from pinned git submodules.",
+  "owner": {
+    "name": "webdev-harness"
+  },
+  "plugins": [
+    {
+      "name": "agent-skills",
+      "source": "./agent-skills",
+      "description": "Engineering workflow: spec, plan, build, test, review, ship (addyosmani/agent-skills)."
+    },
+    {
+      "name": "frontend-design",
+      "source": "./anthropic-skills/skills",
+      "strict": false,
+      "skills": [
+        "./frontend-design"
+      ],
+      "description": "Distinctive visual direction for new UI (anthropics/skills)."
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "source": "./ui-ux-pro-max-skill",
+      "description": "Searchable UI/UX reference: styles, palettes, fonts, UX guidelines (nextlevelbuilder)."
+    },
+    {
+      "name": "react",
+      "source": "./vercel-skills/skills",
+      "strict": false,
+      "skills": [
+        "./react-best-practices",
+        "./composition-patterns",
+        "./web-design-guidelines"
+      ],
+      "description": "React and Next.js performance, component composition, UI guidelines (vercel-labs/agent-skills)."
+    },
+    {
+      "name": "payload",
+      "source": "./payload-skills/skills",
+      "strict": false,
+      "skills": [
+        "./payload"
+      ],
+      "description": "Official Payload CMS skill: collections, hooks, access control, queries (payloadcms/skills)."
+    },
+    {
+      "name": "postgres",
+      "source": "./supabase-skills/skills",
+      "strict": false,
+      "skills": [
+        "./supabase-postgres-best-practices"
+      ],
+      "description": "Postgres schema, index and query guidance, usable without Supabase (supabase/agent-skills)."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+	# e-mail za Let's Encrypt (prazno je u redu za lokalni rad)
+	email {$ACME_EMAIL:}
+}
+
+(app) {
+	# dok se app container zamjenjuje pri deployu, Caddy ponavlja vezu umjesto da vrati 502
+	reverse_proxy app:3000 {
+		lb_try_duration 30s
+		lb_try_interval 300ms
+	}
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	# zapis pristupa čita fail2ban; Authorization i kolačiće Caddy sam zamijeni s REDACTED
+	log {
+		output file /data/logs/access.log {
+			roll_size 20MiB
+			roll_keep 10
+			roll_keep_for 720h
+		}
+		format filter {
+			request>headers>Referer delete
+			resp_headers delete
+		}
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy same-origin
+		-Server
+		-X-Powered-By
+	}
+	# CSP: Next ubacuje inline skripte bez noncea, zato 'unsafe-inline'. Vanjski servis (video, karta, analitika)
+	# mora dobiti iznimku ovdje.
+	@public not path /admin /admin/* /api /api/*
+	header @public Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+	header @public X-Frame-Options DENY
+	@panel path /admin /admin/* /api /api/*
+	header @panel X-Frame-Options SAMEORIGIN
+	header @panel Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'self' blob:"
+	# HSTS samo na pravoj domeni (na localhostu bi ga preglednik zapamtio)
+	@prod not host localhost
+	header @prod Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+	# smanjene slike (ime-960x640.webp) poslužuje Caddy izravno s volumena
+	@media {
+		path /api/media/file/*
+		path_regexp -\d+x\d+\.webp$
+	}
+	handle @media {
+		uri strip_prefix /api/media/file
+		root * /srv/media
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# originali slika idu kroz Payload, bez basic auth
+	handle /api/media/file/* {
+		import app
+	}
+
+	handle /_next/static/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		import app
+	}
+
+	# admin i API su iza dodatne lozinke; javna stranica ne koristi /api
+	@private path /admin /admin/* /api /api/*
+	handle @private {
+		basic_auth {
+			{$ADMIN_BASIC_AUTH_USER} {$ADMIN_BASIC_AUTH_HASH}
+		}
+		import app
+	}
+
+	handle {
+		import app
+	}
+}
+
+# www → bez www
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

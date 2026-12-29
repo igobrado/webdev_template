@@ -1,0 +1,27 @@
+# pnpm 12 čita postavke ovdje (ne više iz "pnpm" polja u package.json).
+# Samo ovi paketi smiju izvršavati build skripte.
+allowBuilds:
+  sharp: true
+  esbuild: true
+  unrs-resolver: true
+
+# Zakrpa za Next: provjera isteka cache taga koristila je drugi sat od onog kojim je istek zapisan, pa je nakon
+# sna računala (WSL2) ili pauze VM-a prvo učitavanje nakon spremanja u CMS-u vraćalo stari sadržaj.
+# Pri nadogradnji Nexta provjeri je li ispravljeno upstream (dist/server/lib/incremental-cache/tags-manifest.external.js).
+patchedDependencies:
+  next@16.4.6: patches/next@16.4.6.patch
+
+# Ispravci ranjivosti u posrednim ovisnostima koje Payload još ne donosi. Pri nadogradnji Payloada provjeri
+# jesu li još potrebni: makni redak, `make install`, `make audit`.
+overrides:
+  cross-spawn@7: ^7.1.1
+  dompurify@3: ^3.5.0
+  fast-uri@3: ^3.1.9
+  ws@8: ^8.23.0
+
+# Prihvaćeni rizici za `make audit`: samo nalazi u kodu koji se u produkciji ne izvršava, s razlogom.
+auditConfig:
+  ignoreGhsas:
+    # happy-dom: traži ga samo @lexical/headless/dom, koji ni Payload ni ova aplikacija ne učitavaju
+    - GHSA-834v-8h66-3h79
+    - GHSA-c8p4-j97h-3vg8

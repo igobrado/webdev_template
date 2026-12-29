@@ -1,0 +1,9 @@
+node_modules
+.next
+media
+.env*
+*.log
+e2e
+playwright.config.ts
+.git
+*.md

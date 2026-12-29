@@ -1,0 +1,14 @@
+diff --git a/dist/server/lib/incremental-cache/tags-manifest.external.js b/dist/server/lib/incremental-cache/tags-manifest.external.js
+index 580e770..8dd8fb0 100644
+--- a/dist/server/lib/incremental-cache/tags-manifest.external.js
++++ b/dist/server/lib/incremental-cache/tags-manifest.external.js
+@@ -30,7 +30,8 @@ const areTagsExpired = (tags, timestamp)=>{
+         const entry = tagsManifest.get(tag);
+         const expiredAt = entry == null ? void 0 : entry.expired;
+         if (typeof expiredAt === 'number') {
+-            const now = performance.timeOrigin + performance.now();
++            // zakrpa: isti sat kao expired (Date.now() u file-system-cache.js); performance.now() zaostaje nakon sna računala/VM-a
++            const now = Date.now();
+             // For immediate expiration (expiredAt <= now) and tag was invalidated after entry was created
+             // OR for future expiration that has now passed (expiredAt > timestamp && expiredAt <= now)
+             const isImmediatelyExpired = expiredAt <= now && expiredAt > timestamp;

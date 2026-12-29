@@ -1,0 +1,63 @@
+# Produkcija (server i `make prod-local`). Baza nema otvorenih portova; vanjski promet ide samo kroz Caddy.
+services:
+  db:
+    restart: unless-stopped
+
+  app:
+    image: ${PROJECT_NAME:?}-web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    # tini prosljeđuje SIGTERM pa se stari container gasi odmah
+    init: true
+    stop_grace_period: 15s
+    volumes:
+      - media:/app/media
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-localhost}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+      # bez ovih varijabli compose odbija pokretanje (admin ne smije ostati nezaštićen)
+      ADMIN_BASIC_AUTH_USER: ${ADMIN_BASIC_AUTH_USER:?Postavi ADMIN_BASIC_AUTH_USER (vidi .env.production.example)}
+      ADMIN_BASIC_AUTH_HASH: ${ADMIN_BASIC_AUTH_HASH:?Postavi ADMIN_BASIC_AUTH_HASH (make admin-password)}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+      - media:/srv/media:ro
+      # zapis pristupa je na hostu jer ga čita fail2ban
+      - ${LOG_DIR:-/opt/${PROJECT_NAME}/logs}:/data/logs
+
+  backup:
+    build: ./backup
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      BACKUP_NAME: ${PROJECT_NAME}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      AWS_ACCESS_KEY_ID: ${RESTIC_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${RESTIC_SECRET_ACCESS_KEY:-}
+    volumes:
+      # zapisiv samo zbog restore.sh
+      - media:/data/media
+      - ${BACKUP_DIR:-/opt/${PROJECT_NAME}/backups}:/backups
+
+volumes:
+  media:
+  caddy-data:
+  caddy-config:

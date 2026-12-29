@@ -1,0 +1,24 @@
+[submodule "tools/agent-harness/agent-skills"]
+	path = tools/agent-harness/agent-skills
+	url = https://github.com/addyosmani/agent-skills.git
+	shallow = true
+[submodule "tools/agent-harness/ui-ux-pro-max-skill"]
+	path = tools/agent-harness/ui-ux-pro-max-skill
+	url = https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git
+	shallow = true
+[submodule "tools/agent-harness/vercel-skills"]
+	path = tools/agent-harness/vercel-skills
+	url = https://github.com/vercel-labs/agent-skills.git
+	shallow = true
+[submodule "tools/agent-harness/supabase-skills"]
+	path = tools/agent-harness/supabase-skills
+	url = https://github.com/supabase/agent-skills.git
+	shallow = true
+[submodule "tools/agent-harness/payload-skills"]
+	path = tools/agent-harness/payload-skills
+	url = https://github.com/payloadcms/skills.git
+	shallow = true
+[submodule "tools/agent-harness/anthropic-skills"]
+	path = tools/agent-harness/anthropic-skills
+	url = https://github.com/anthropics/skills.git
+	shallow = true
