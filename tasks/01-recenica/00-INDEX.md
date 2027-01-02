@@ -10,6 +10,7 @@ Stranica po prijedlogu 1, na kojoj vlasnik sam uređuje svaki tekst.
 | 04 | [Pronalaženje na Googleu](04-google.md) | 03 | done |
 | 05 | [Živa skica](05-ziva-skica.md) | 01 | done |
 | 06 | [Paleta Prsluk](06-paleta-prsluk.md) | 05 | done |
+| 07 | [Piši po stranici](07-pisi-po-stranici.md) | 01 | done |
 
 ## Bilješke
 - **01:** što još nedostaje na stranici ispisuje početna ploča admina

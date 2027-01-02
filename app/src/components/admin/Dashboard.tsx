@@ -11,6 +11,7 @@ import {
   storiesHref,
   storiesPageHref,
   testimonialsHref,
+  writeHref,
 } from './links'
 
 type Todo = { href: string; place: string; missing: string[] }
@@ -104,9 +105,14 @@ export async function Dashboard({ payload, user }: ServerProps) {
     <Gutter className="gi-dash">
       <header className="gi-dash__head">
         <h1>Što želite promijeniti?</h1>
-        <a href="/" target="_blank" rel="noreferrer" className="gi-button">
-          Otvori stranicu
-        </a>
+        <div className="gi-dash__actions">
+          <a href="/" target="_blank" rel="noreferrer">
+            Otvori stranicu
+          </a>
+          <Link href={writeHref} className="gi-button">
+            Piši po stranici
+          </Link>
+        </div>
       </header>
 
       <ul className="gi-cards">

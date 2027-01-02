@@ -49,7 +49,10 @@ const config = buildConfig({
       providers: ['@/components/admin/Font#Font', '@/components/admin/PreviewFollow#PreviewFollow'],
       graphics: { Logo: '@/components/admin/Brand#Logo', Icon: '@/components/admin/Brand#Icon' },
       beforeNavLinks: ['@/components/admin/Navigation#Navigation'],
-      views: { dashboard: { Component: '@/components/admin/Dashboard#Dashboard' } },
+      views: {
+        dashboard: { Component: '@/components/admin/Dashboard#Dashboard' },
+        write: { Component: '@/components/admin/PageEditView#PageEditView', path: '/uredi' },
+      },
     },
   },
   // jezici sadržaja; isti kodovi kao u i18n/config.ts

@@ -60,7 +60,7 @@ Logo: `logo-svijetli.svg` na stranici, `logo.svg` na svijetloj podlozi (admin, p
 
 Gumbi za poziv prikazuju se samo kad je telefon upisan.
 
-**Admin** (`app/(payload)/custom.scss`, `components/admin/`): iste boje i font, vlastiti izbornik i početna ploča. Nazivi opisuju mjesto na stranici, ne tehnički pojam.
+**Admin** (`app/(payload)/custom.scss`, `components/admin/`): iste boje i font, vlastiti izbornik i početna ploča. Nazivi opisuju mjesto na stranici, ne tehnički pojam. Na ekranu „Piši po stranici” crtkani okvir označuje tekst koji se može mijenjati, a puni onaj u kojem se piše.
 
 ## 4. Pokret
 Novi odgovor i skica pojave se pomakom od 8 px (320 ms), boje gumba prijelazom od 150 ms. Sve ide istom krivuljom, `cubic-bezier(0.22, 1, 0.36, 1)`. Uz `prefers-reduced-motion` nema animacije.

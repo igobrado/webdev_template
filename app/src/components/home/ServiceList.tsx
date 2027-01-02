@@ -1,5 +1,6 @@
 'use client'
 
+import { editable, editableAnswer } from '@/lib/edit'
 import { SERVICE_PARAM } from '@/lib/preview'
 import { endingText } from '@/lib/sentences'
 import { useSentence } from './SentenceContext'
@@ -24,7 +25,9 @@ export function ServiceList({ heading, pages }: Props) {
   return (
     <section id="usluge" className="bg-surface text-ink">
       <div className="wrap py-section">
-        <h2 className="mb-10 text-h2">{heading}</h2>
+        <h2 className="mb-10 text-h2" {...editable('home', 'services.heading')}>
+          {heading}
+        </h2>
         {groups.map((group) => {
           const [{ subjectId, start, word }] = group
           return (
@@ -33,7 +36,8 @@ export function ServiceList({ heading, pages }: Props) {
               className="grid gap-x-14 gap-y-2 border-t-2 border-ink pt-4 pb-7 last:pb-0 md:grid-cols-[1fr_2fr] md:pb-10"
             >
               <h3 className="pt-2 text-group leading-[1.2] tracking-[-0.01em]">
-                {start} {word}
+                <span {...editable('home', 'hero.start')}>{start}</span>{' '}
+                <span {...editable(`subjects/${subjectId}`, 'word')}>{word}</span>
               </h3>
               <ul className="divide-y divide-line">
                 {group.map((s) => (
@@ -63,11 +67,14 @@ export function ServiceList({ heading, pages }: Props) {
                       <a
                         href={pages[s.key]}
                         className="justify-self-start py-1 text-muted underline underline-offset-4 hover:text-ink"
+                        {...editableAnswer(s, 'title')}
                       >
                         {s.title}
                       </a>
                     ) : (
-                      <span className="py-1 text-muted">{s.title}</span>
+                      <span className="py-1 text-muted" {...editableAnswer(s, 'title')}>
+                        {s.title}
+                      </span>
                     )}
                   </li>
                 ))}

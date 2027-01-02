@@ -39,6 +39,7 @@ import { Navigation as Navigation_79e6f3105840945c41dd718578a72c4a } from '@/com
 import { Font as Font_9863e62337fc9df999261bf37104a713 } from '@/components/admin/Font'
 import { PreviewFollow as PreviewFollow_b8dd7084dc71366c3ed393645f54c439 } from '@/components/admin/PreviewFollow'
 import { Dashboard as Dashboard_0e7b23c75ea046975e1784ba01f82886 } from '@/components/admin/Dashboard'
+import { PageEditView as PageEditView_a059f1a2bf06d4e334744e6e2463917a } from '@/components/admin/PageEditView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -84,5 +85,6 @@ export const importMap = {
   "@/components/admin/Font#Font": Font_9863e62337fc9df999261bf37104a713,
   "@/components/admin/PreviewFollow#PreviewFollow": PreviewFollow_b8dd7084dc71366c3ed393645f54c439,
   "@/components/admin/Dashboard#Dashboard": Dashboard_0e7b23c75ea046975e1784ba01f82886,
+  "@/components/admin/PageEditView#PageEditView": PageEditView_a059f1a2bf06d4e334744e6e2463917a,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

@@ -65,6 +65,7 @@ CMS odbija slug koji je već ruta aplikacije.
 - **Tražilice:** svaka objavljena usluga ima stranicu s istim odgovorom; adresa nastaje iz naslova pri prvoj objavi. `lib/business.ts` ispisuje podatke o firmi (schema.org) iz Podataka o firmi, a prvi grad iz polja „Gdje radite” dodaje se u naslove usluga. `robots.txt` dopušta slike pod `/api/media/file/`.
 - **Skice:** usluge, stranice i globali spremaju se sami kao skica; javnost vidi zadnju objavu.
 - **Pregled uživo:** admin otvara stranicu s `?preview=1`, `proxy.ts` to prenosi u header, a `lib/queries.ts` vraća skicu samo prijavljenom korisniku i bez cachea. `admin/PreviewFollow` javlja koje se polje uređuje, a `PreviewTarget` pregled pomakne do tog teksta. Klik na tekst odgovora u pregledu otvara ga u ladici (`admin/AnswerEditor`).
+- **Piši po stranici:** ekran `/admin/uredi` (`admin/PageEditView`, `PageEditor`) u okviru otvara pregled s `&uredi=1`, a `PageEditing` u njemu pretvara svaki element s `data-edit` u polje. Oznaku daje `editable()` iz `lib/edit.ts` (dokument i put polja); element smije imati samo taj tekst. Upisano sprema admin kroz REST kao skicu, polje po polje. Nova vidljiva riječ iz CMS-a treba tu oznaku. `subjects` nema skicu, pa njegove izmjene čekaju gumb Objavi. Popis za objavu unaprijed označuje samo ono što je mijenjano na tom ekranu. Obrasci ostaju za slike, tekstualne stranice i tekstove koji se na stranici ne vide.
 - **Prazna baza:** u produkciji početne tekstove upisuje `onInit` (`seed/content.ts`), u devu `make seed`. Čim početna postoji, ne diraju se.
 
 ## 5. Prava pristupa

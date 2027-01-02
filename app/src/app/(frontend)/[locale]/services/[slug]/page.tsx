@@ -6,6 +6,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import { href } from '@/i18n/routes'
 import { businessData, places } from '@/lib/business'
+import { editable } from '@/lib/edit'
 import { SERVICE_PARAM, storyAnchor } from '@/lib/preview'
 import {
   getHome,
@@ -69,6 +70,8 @@ export default async function ServicePage(props: Props) {
     return (ref && typeof ref === 'object' ? ref.id : ref) === service.id
   })
   const title = service.pageTitle || service.title
+  const edit = (field: string, lines = false) =>
+    editable(`services/${service.id}`, field, { lines })
   const steps = [
     ['prepare', home.answer?.prepareLabel, service.prepare],
     ['work', home.answer?.workLabel, service.work],
@@ -89,27 +92,43 @@ export default async function ServicePage(props: Props) {
         }}
       />
       <section className="wrap grid gap-5 py-section">
-        <h1 className="max-w-[14em] text-h1">{title}</h1>
+        <h1 className="max-w-[14em] text-h1" {...edit('pageTitle')}>
+          {title}
+        </h1>
         {sentence && <p className="text-lead font-semibold">{sentenceText(sentence)}</p>}
-        <p className="max-w-prose text-lead">{service.explain}</p>
+        <p className="max-w-prose text-lead" {...edit('explain', true)}>
+          {service.explain}
+        </p>
       </section>
 
       <div className="bg-surface text-ink">
         <div className="wrap grid gap-x-16 gap-y-9 py-section md:grid-cols-2">
-          <h2 className="text-h2">{service.title}</h2>
+          <h2 className="text-h2" {...edit('title')}>
+            {service.title}
+          </h2>
           <div className="grid max-w-prose gap-6">
             {steps.map(([key, label, value]) => (
               <div key={key}>
-                <h3 className="text-h3">{label}</h3>
-                <p className="mt-1 whitespace-pre-line">{value}</p>
+                <h3 className="text-h3" {...editable('home', `answer.${key}Label`)}>
+                  {label}
+                </h3>
+                <p className="mt-1 whitespace-pre-line" {...edit(key ?? '', true)}>
+                  {value}
+                </p>
               </div>
             ))}
-            {service.more && <p className="whitespace-pre-line">{service.more}</p>}
+            {service.more && (
+              <p className="whitespace-pre-line" {...edit('more', true)}>
+                {service.more}
+              </p>
+            )}
           </div>
         </div>
         {stories.length > 0 && (
           <div className="wrap pb-section">
-            <h2 className="mb-7 text-h2">{storiesPage.title}</h2>
+            <h2 className="mb-7 text-h2" {...editable('stories-page', 'title')}>
+              {storiesPage.title}
+            </h2>
             <ul>
               {stories.map((story) => (
                 <li key={story.id} className="border-t border-line py-4">
@@ -129,7 +148,7 @@ export default async function ServicePage(props: Props) {
 
       <section className="wrap py-section">
         <ButtonLink href={`${href(locale, 'home')}?${SERVICE_PARAM}=${service.id}#upit`}>
-          {home.answer?.cta}
+          <span {...editable('home', 'answer.cta')}>{home.answer?.cta}</span>
         </ButtonLink>
       </section>
     </>

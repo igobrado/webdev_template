@@ -22,7 +22,7 @@ export type Sentence = {
 }
 
 /** Nastavak počinje zarezom ili riječju; razmak i točku dodajemo sami da ih vlasnik ne mora pogoditi. */
-const cleanEnding = (value: string | null | undefined): string => {
+export const cleanEnding = (value: string | null | undefined): string => {
   const ending = (value ?? '').trim().replace(/\.$/, '')
   return ending && !/^[,;:–]/.test(ending) ? ` ${ending}` : ending
 }
@@ -33,6 +33,9 @@ export const sentenceText = ({ start, word, ending }: Sentence): string =>
 /** "Pokazivanje međe" → "pokazivanje međe"; kratice poput GNSS ostaju. */
 export const lowerFirst = (value: string): string =>
   /^\p{Lu}\p{Ll}/u.test(value) ? value.charAt(0).toLowerCase() + value.slice(1) : value
+
+/** Obrnuto od `lowerFirst`, za spremanje. */
+export const upperFirst = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1)
 
 type Input = { home: Home; subjects: Subject[]; services: Service[] }
 

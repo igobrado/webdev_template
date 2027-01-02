@@ -180,6 +180,21 @@ html {
     }
   }
 
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+
+    > a:first-child {
+      color: var(--gi-ink);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
   &__columns {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
@@ -611,5 +626,190 @@ html {
     .drawer__content-children {
       --gutter-h: 40px;
     }
+  }
+}
+
+// pisanje izravno po stranici
+.gi-write {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+
+  iframe {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: 0;
+  }
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--gi-line);
+    background: #fff;
+
+    select {
+      flex: 0 1 320px;
+      min-width: 140px;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--gi-soft);
+      color: var(--gi-ink);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+    }
+  }
+
+  &__languages {
+    display: flex;
+    border-radius: 12px;
+    background: var(--gi-soft);
+
+    button {
+      min-width: 44px;
+      min-height: 44px;
+      border: 0;
+      border-radius: 12px;
+      background: none;
+      color: var(--gi-ink);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+
+      &[aria-pressed='true'] {
+        background: var(--gi-ink);
+        color: #fff;
+      }
+    }
+  }
+
+  &__status {
+    flex: 1;
+    min-width: 150px;
+    margin: 0;
+    padding-left: 8px;
+    color: var(--gi-muted);
+    font-size: 14px;
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--gi-soft);
+    color: var(--gi-ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: #e7edde;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    &--main {
+      background: var(--gi-accent);
+
+      &:hover:not(:disabled) {
+        background: var(--gi-ink);
+        color: #fff;
+      }
+    }
+  }
+
+  &__error {
+    margin: 0;
+    padding: 12px 16px;
+    background: #8f1010;
+    color: #fff;
+    font-size: 15px;
+
+    button {
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  }
+}
+
+.gi-publish {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 28px;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--gi-ink);
+
+  &::backdrop {
+    background: rgb(16 41 31 / 60%);
+  }
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: 24px;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    border-top: 1px solid var(--gi-line);
+  }
+
+  label {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--gi-ink);
+  }
+
+  small {
+    display: block;
+    color: var(--gi-muted);
+    font-size: 13px;
+  }
+
+  &__errors {
+    color: #8f1010;
+    font-size: 15px;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
   }
 }

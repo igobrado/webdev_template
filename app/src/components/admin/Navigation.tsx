@@ -1,7 +1,7 @@
 import type { ServerProps } from 'payload'
 
 import { isOwnerUser } from '@/access'
-import { companyLinks, contentLinks, inquiriesHref, usersHref } from './links'
+import { companyLinks, contentLinks, inquiriesHref, usersHref, writeHref } from './links'
 import { NavLink } from './NavLink'
 
 /** Izbornik admina: umjesto Payloadovog popisa kolekcija i globala, dijelovi stranice nazvani po namjeni. */
@@ -17,6 +17,7 @@ export async function Navigation({ payload, user }: ServerProps) {
       <NavLink href="/admin" label="Pregled" />
       {owner && <NavLink href={inquiriesHref} label="Upiti" count={newInquiries} />}
       <p className="gi-nav__title">Stranica</p>
+      <NavLink href={writeHref} label="Piši po stranici" />
       {contentLinks.map(({ href, label }) => (
         <NavLink key={href} href={href} label={label} />
       ))}

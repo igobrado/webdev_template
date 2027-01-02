@@ -46,6 +46,8 @@ export const companyLinks: AdminLink[] = [
   },
 ]
 
+/** Ekran na kojem se piše izravno po stranici. */
+export const writeHref = '/admin/uredi'
 export const inquiriesHref = collection('inquiries')
 export const usersHref = collection('users')
 export const servicesHref = collection('services')

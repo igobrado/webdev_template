@@ -13,16 +13,18 @@ type Props = {
   id: string
   name: string
   label: string
+  /** oznaka za pisanje labele na stranici (lib/edit.ts) */
+  edit?: object
   error?: string
   /** kontrola s `id` i `fieldAria(name, error)` */
   children: ReactNode
 }
 
-export function Field({ id, name, label, error, children }: Props) {
+export function Field({ id, name, label, edit, error, children }: Props) {
   return (
     <div className="grid gap-2">
       <label htmlFor={id} className="font-semibold">
-        {label}
+        <span {...edit}>{label}</span>
       </label>
       {children}
       {error && (

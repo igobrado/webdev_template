@@ -18,7 +18,7 @@
 | Nove tekstualne stranice | po potrebi, slažu se od blokova | vlasnik i urednik |
 
 - **Jezici:** hrvatski (zadani), engleski
-- **Posebne funkcije:** svaki vidljivi tekst je u CMS-u; pregled uživo prije objave
+- **Posebne funkcije:** svaki vidljivi tekst je u CMS-u; pisanje izravno po stranici, pregled uživo prije objave
 - **Nije u opsegu:** cjenik, naručivanje termina, praćenje predmeta
 
 ## Sadržaj i brend

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { getDictionary } from '@/i18n'
 import { htmlLang, type Locale } from '@/i18n/config'
 import { homeSection, href } from '@/i18n/routes'
+import { editable } from '@/lib/edit'
 import { telHref } from '@/lib/phone'
 import {
   getInterface,
@@ -15,8 +16,7 @@ import {
 } from '@/lib/queries'
 import { archivo } from '@/styles/font'
 import { LanguageSwitch } from './LanguageSwitch'
-import { PreviewRefresh } from './PreviewRefresh'
-import { PreviewTarget } from './PreviewTarget'
+import { PreviewTools } from './PreviewTools'
 
 const navLink = 'py-2 underline-offset-4 hover:underline'
 const footerLink = 'py-1 underline underline-offset-4'
@@ -47,12 +47,7 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
   return (
     <html lang={htmlLang[locale]} className={archivo.variable}>
       <body>
-        {preview && (
-          <>
-            <PreviewRefresh />
-            <PreviewTarget />
-          </>
-        )}
+        {preview && <PreviewTools />}
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-accent focus:px-4 focus:py-3 focus:text-ink"
@@ -74,18 +69,34 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
             aria-label={dict.nav}
             className="flex flex-wrap gap-x-6 font-medium max-md:order-last max-md:basis-full"
           >
-            <a href={homeSection(locale, 'usluge')} className={navLink}>
+            <a
+              href={homeSection(locale, 'usluge')}
+              className={navLink}
+              {...editable('interface', 'nav.services')}
+            >
               {nav?.services}
             </a>
-            <a href={homeSection(locale, 'tko')} className={navLink}>
+            <a
+              href={homeSection(locale, 'tko')}
+              className={navLink}
+              {...editable('interface', 'nav.person')}
+            >
               {nav?.person}
             </a>
             {stories.length > 0 && (
-              <Link href={href(locale, 'stories')} className={navLink}>
+              <Link
+                href={href(locale, 'stories')}
+                className={navLink}
+                {...editable('interface', 'nav.stories')}
+              >
                 {nav?.stories}
               </Link>
             )}
-            <a href={homeSection(locale, 'upit')} className={navLink}>
+            <a
+              href={homeSection(locale, 'upit')}
+              className={navLink}
+              {...editable('interface', 'nav.inquiry')}
+            >
               {nav?.inquiry}
             </a>
             {pages.filter((p) => p.showInNav).map((p) => pageLink(p, navLink))}
@@ -95,7 +106,7 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
               href={telHref(settings.phone)}
               className="inline-flex min-h-12 items-center rounded-control bg-accent px-5 font-semibold text-ink transition-colors hover:bg-accent-hover"
             >
-              {nav?.call}
+              <span {...editable('interface', 'nav.call')}>{nav?.call}</span>
             </a>
           )}
         </header>
@@ -103,7 +114,7 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
           {children}
         </main>
         <footer className="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-2 pt-3 pb-9 text-note">
-          <span>{settings.footer}</span>
+          <span {...editable('site-settings', 'footer')}>{settings.footer}</span>
           <nav aria-label={dict.footerNav} className="flex flex-wrap gap-x-6 gap-y-1">
             {settings.contactEmail && (
               <a href={`mailto:${settings.contactEmail}`} className={footerLink}>
@@ -125,14 +136,14 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
         >
           {settings.phone && (
             <a href={telHref(settings.phone)} className={`${barLink} bg-accent text-ink`}>
-              {nav?.call}
+              <span {...editable('interface', 'nav.call')}>{nav?.call}</span>
             </a>
           )}
           <a
             href={homeSection(locale, 'upit')}
             className={`${barLink} ${settings.phone ? 'bg-surface text-ink' : 'bg-accent text-ink'}`}
           >
-            {nav?.write}
+            <span {...editable('interface', 'nav.write')}>{nav?.write}</span>
           </a>
         </nav>
       </body>

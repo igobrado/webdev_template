@@ -1,3 +1,4 @@
+import { editable } from '@/lib/edit'
 import type { Home } from '@/payload-types'
 import { Picture } from '../Picture'
 
@@ -5,8 +6,15 @@ import { Picture } from '../Picture'
 export function Person({ texts }: { texts: Home['person'] }) {
   const name = (
     <div>
-      <h2 className="text-h2">{texts?.heading}</h2>
-      <p className="mt-4 max-w-prose whitespace-pre-line text-muted">{texts?.text}</p>
+      <h2 className="text-h2" {...editable('home', 'person.heading')}>
+        {texts?.heading}
+      </h2>
+      <p
+        className="mt-4 max-w-prose whitespace-pre-line text-muted"
+        {...editable('home', 'person.text', { lines: true })}
+      >
+        {texts?.text}
+      </p>
     </div>
   )
 
@@ -27,7 +35,12 @@ export function Person({ texts }: { texts: Home['person'] }) {
         )}
         <div className="grid gap-6">
           {texts?.photo && name}
-          <p className="max-w-prose text-lead whitespace-pre-line">{texts?.story}</p>
+          <p
+            className="max-w-prose text-lead whitespace-pre-line"
+            {...editable('home', 'person.story', { lines: true })}
+          >
+            {texts?.story}
+          </p>
         </div>
       </div>
     </section>

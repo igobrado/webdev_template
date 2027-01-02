@@ -5,6 +5,7 @@ import { ButtonLink } from '@/components/Button'
 import { Picture } from '@/components/Picture'
 import { isLocale } from '@/i18n/config'
 import { homeSection, href } from '@/i18n/routes'
+import { editable } from '@/lib/edit'
 import { SERVICE_PARAM, storyAnchor } from '@/lib/preview'
 import {
   getHome,
@@ -54,8 +55,17 @@ export default async function StoriesPage({ params }: Props) {
   return (
     <>
       <section className="wrap grid gap-5 py-section">
-        <h1 className="max-w-[14em] text-h1">{texts.title}</h1>
-        {texts.intro && <p className="max-w-prose text-lead whitespace-pre-line">{texts.intro}</p>}
+        <h1 className="max-w-[14em] text-h1" {...editable('stories-page', 'title')}>
+          {texts.title}
+        </h1>
+        {texts.intro && (
+          <p
+            className="max-w-prose text-lead whitespace-pre-line"
+            {...editable('stories-page', 'intro', { lines: true })}
+          >
+            {texts.intro}
+          </p>
+        )}
       </section>
 
       <div className="bg-surface text-ink">
@@ -65,9 +75,9 @@ export default async function StoriesPage({ params }: Props) {
             const id = service && typeof service === 'object' ? service.id : service
             const same = sentences.get(String(id))
             const parts = [
-              [texts.problemLabel, story.problem],
-              [texts.workLabel, story.work],
-              [texts.resultLabel, story.result],
+              ['problem', texts.problemLabel, story.problem],
+              ['work', texts.workLabel, story.work],
+              ['result', texts.resultLabel, story.result],
             ]
             return (
               <article
@@ -76,8 +86,14 @@ export default async function StoriesPage({ params }: Props) {
                 className="grid items-start gap-x-16 gap-y-8 py-section md:grid-cols-2"
               >
                 <div>
-                  <h2 className="text-h2">{story.title}</h2>
-                  {story.place && <p className="mt-3 text-muted">{story.place}</p>}
+                  <h2 className="text-h2" {...editable(`stories/${story.id}`, 'title')}>
+                    {story.title}
+                  </h2>
+                  {story.place && (
+                    <p className="mt-3 text-muted" {...editable(`stories/${story.id}`, 'place')}>
+                      {story.place}
+                    </p>
+                  )}
                   {story.photo && (
                     <Picture
                       media={story.photo}
@@ -89,17 +105,24 @@ export default async function StoriesPage({ params }: Props) {
                 </div>
                 <div className="grid max-w-prose gap-6">
                   {parts.map(
-                    ([label, value], i) =>
+                    ([field, label, value]) =>
                       value && (
-                        <div key={i}>
-                          <h3 className="text-h3">{label}</h3>
-                          <p className="mt-1 whitespace-pre-line">{value}</p>
+                        <div key={field}>
+                          <h3 className="text-h3" {...editable('stories-page', `${field}Label`)}>
+                            {label}
+                          </h3>
+                          <p
+                            className="mt-1 whitespace-pre-line"
+                            {...editable(`stories/${story.id}`, `${field}`, { lines: true })}
+                          >
+                            {value}
+                          </p>
                         </div>
                       ),
                   )}
                   {same && (
                     <p className="border-t border-line pt-5">
-                      {texts.sameLead}{' '}
+                      <span {...editable('stories-page', 'sameLead')}>{texts.sameLead}</span>{' '}
                       <a
                         href={`${href(locale, 'home')}?${SERVICE_PARAM}=${same.key}#vrh`}
                         className="font-semibold underline underline-offset-4"
@@ -116,8 +139,12 @@ export default async function StoriesPage({ params }: Props) {
       </div>
 
       <section className="wrap grid justify-items-start gap-6 py-section">
-        <h2 className="text-h2">{texts.closing}</h2>
-        <ButtonLink href={homeSection(locale, 'upit')}>{nav?.write}</ButtonLink>
+        <h2 className="text-h2" {...editable('stories-page', 'closing')}>
+          {texts.closing}
+        </h2>
+        <ButtonLink href={homeSection(locale, 'upit')}>
+          <span {...editable('interface', 'nav.write')}>{nav?.write}</span>
+        </ButtonLink>
       </section>
     </>
   )
