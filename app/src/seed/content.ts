@@ -97,14 +97,14 @@ export async function seedContent(payload: Payload): Promise<void> {
       const doc = await payload.create({
         collection: 'subjects',
         locale: 'hr',
-        data: text.hr,
+        data: { ...text.hr, _status },
         context,
       })
       await payload.update({
         collection: 'subjects',
         id: doc.id,
         locale: 'en',
-        data: text.en,
+        data: { ...text.en, _status },
         context,
       })
       ids[key] = doc.id

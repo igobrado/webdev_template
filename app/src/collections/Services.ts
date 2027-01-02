@@ -3,6 +3,7 @@ import type { CollectionConfig, TextField } from 'payload'
 import { authenticated, authenticatedOrPublished } from '@/access'
 import { answerFields, endingField } from '@/fields/answer'
 import { autosavedDrafts } from '@/fields/drafts'
+import { removedField } from '@/fields/removed'
 import { slugField } from '@/fields/slug'
 import { longText, text } from '@/fields/text'
 import { DEFAULT_DRAWING, DRAWINGS } from '@/lib/drawings'
@@ -119,6 +120,7 @@ export const Services: CollectionConfig = {
       ],
     },
     serviceSlug,
+    removedField,
   ],
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
 }

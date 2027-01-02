@@ -1,5 +1,6 @@
 import type { UIFieldServerProps } from 'payload'
 
+import { isKept } from '@/fields/removed'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import { buildSentences, sentenceText } from '@/lib/sentences'
 import { AnswerButton } from './AnswerButton'
@@ -11,10 +12,14 @@ export async function AnswerList({ req }: UIFieldServerProps) {
   const list = { pagination: false, sort: '_order', ...access } as const
   const [home, subjects, services] = await Promise.all([
     req.payload.findGlobal({ slug: 'home', draft: true, ...access }),
-    req.payload.find({ collection: 'subjects', ...list }),
+    req.payload.find({ collection: 'subjects', draft: true, ...list }),
     req.payload.find({ collection: 'services', draft: true, ...list }),
   ])
-  const sentences = buildSentences({ home, subjects: subjects.docs, services: services.docs })
+  const sentences = buildSentences({
+    home,
+    subjects: subjects.docs,
+    services: services.docs.filter(isKept),
+  })
   const other = sentences.find((s) => s.isOther)
 
   return (

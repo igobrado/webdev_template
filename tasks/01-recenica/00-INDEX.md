@@ -11,9 +11,10 @@ Stranica po prijedlogu 1, na kojoj vlasnik sam uređuje svaki tekst.
 | 05 | [Živa skica](05-ziva-skica.md) | 01 | done |
 | 06 | [Paleta Prsluk](06-paleta-prsluk.md) | 05 | done |
 | 07 | [Piši po stranici](07-pisi-po-stranici.md) | 01 | done |
+| 08 | [Stranica je CMS](08-stranica-je-cms.md) | 07 | done |
 
 ## Bilješke
-- **01:** što još nedostaje na stranici ispisuje početna ploča admina
+- **01:** što još nedostaje na stranici pokazuje vodič „Prazna mjesta” u adminu
 
 ## Odstupanja
 - **05:** izgled prati prijedlog C umjesto prijedloga 1; skice nemaju riječi koje je prototip imao, da vrijede za oba jezika

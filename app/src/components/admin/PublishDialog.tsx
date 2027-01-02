@@ -1,142 +1,149 @@
 'use client'
 
-import { toast } from '@payloadcms/ui'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
-import { findWaiting, publish, saveChanges, type Change, type Waiting } from './page-drafts'
+import { Dialog } from './Dialog'
+import type { Change, Content, Difference } from './content'
+import { plural } from './plural'
 
 const date = new Intl.DateTimeFormat('hr-HR', {
   day: 'numeric',
   month: 'numeric',
-  year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
   timeZone: 'Europe/Zagreb',
 })
 
-export type PublishProps = {
-  /** izmjene bez skice; objavljene se uklanjaju */
-  held: Map<string, Change>
-  touched: Set<string>
+type Props = {
+  content: Content
+  changes: Difference[]
+  /** dokumenti mijenjani u ovom pregledniku */
+  mine: Set<string>
+  blankCount: number
+  onRevert: (changes: Change[]) => void
+  /** vraća poruke o onome što nije uspjelo */
+  onPublish: (docs: string[]) => Promise<string[]>
   onClose: () => void
-  onPublished: () => void
 }
 
-const SUBJECTS = 'subjects'
-
-/** Popis svega što čeka objavu. Ranije skice su isključene, da na stranicu ne ode nešto zaboravljeno. */
-export function PublishDialog({ held, touched, onClose, onPublished }: PublishProps) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const [waiting, setWaiting] = useState<Waiting[] | null>(null)
-  const [chosen, setChosen] = useState(new Set<string>())
+/**
+ * Popis svega što bi objava promijenila. Objavljuje se dokument po dokument, pa je i izbor takav. Izmjene koje nisu
+ * nastale u ovom pregledniku traže izričit izbor, da na stranicu ne ode nešto tuđe ili zaboravljeno.
+ */
+export function PublishDialog(props: Props) {
+  const { content, changes, mine, blankCount, onRevert, onPublish, onClose } = props
+  const [picked, setPicked] = useState<Record<string, boolean>>({})
   const [errors, setErrors] = useState<string[]>([])
   const [isBusy, setIsBusy] = useState(false)
 
-  useEffect(() => {
-    dialog.current?.showModal()
-    let isOpen = true
-    findWaiting(touched)
-      .then((drafts) => {
-        if (!isOpen) return
-        const words = [...held.values()].map(({ value }) => value).join(', ')
-        const list = held.size
-          ? [
-              { doc: SUBJECTS, label: `Što posjetitelj ima: ${words}`, isMine: true, isNew: false },
-              ...drafts,
-            ]
-          : drafts
-        setWaiting(list)
-        setChosen(new Set(list.filter((w) => w.isMine).map((w) => w.doc)))
-      })
-      .catch((reason: Error) => isOpen && setErrors([reason.message]))
-    return () => {
-      isOpen = false
-    }
-  }, [held, touched])
+  const docs = [...new Set(changes.map(({ doc }) => doc))]
+  const isPicked = (doc: string) => picked[doc] ?? mine.has(doc)
+  const chosen = docs.filter(isPicked)
+  const count = changes.filter(({ doc }) => isPicked(doc)).length
 
-  const publishChosen = async () => {
+  const publish = async () => {
     setIsBusy(true)
-    const failed: string[] = []
-    const done = new Set<string>()
-    for (const { doc, label } of waiting ?? []) {
-      if (!chosen.has(doc)) continue
-      try {
-        if (doc === SUBJECTS) {
-          for (const [key, change] of held) {
-            await saveChanges([change])
-            held.delete(key)
-          }
-        } else {
-          await publish(doc)
-          touched.delete(doc)
-        }
-        done.add(doc)
-      } catch (reason) {
-        failed.push(`${label}. ${(reason as Error).message}`)
-      }
-    }
+    setErrors([])
+    const failed = await onPublish(chosen)
     setIsBusy(false)
-    if (done.size > 0) onPublished()
-    if (failed.length === 0) {
-      toast.success('Objavljeno. Izmjene su na stranici.')
-      onClose()
-      return
-    }
-    setErrors(failed)
-    setWaiting((list) => list?.filter((w) => !done.has(w.doc)) ?? null)
+    if (failed.length > 0) setErrors(failed)
+    else onClose()
   }
 
+  const list = (title: string | null, own: string[]) =>
+    own.length > 0 && (
+      <section>
+        {title && <h3>{title}</h3>}
+        <ul className="gi-changes">
+          {own.map((doc) => {
+            const { updatedAt } = content.draft[doc]
+            const items = changes.filter((change) => change.doc === doc)
+            return (
+              <li key={doc}>
+                {items.map(({ label, detail, undo }, i) => (
+                  <div key={`${label}-${i}`} className="gi-changes__item">
+                    {i === 0 ? (
+                      <input
+                        type="checkbox"
+                        id={`objavi-${doc}`}
+                        checked={isPicked(doc)}
+                        aria-label={`Objavi: ${label}`}
+                        onChange={({ target }) => setPicked({ ...picked, [doc]: target.checked })}
+                      />
+                    ) : (
+                      <span />
+                    )}
+                    <label htmlFor={`objavi-${doc}`}>
+                      <strong>{label}</strong>
+                      <span>{detail}</span>
+                      {i === 0 && !mine.has(doc) && updatedAt && (
+                        <small>Mijenjano {date.format(new Date(updatedAt))}</small>
+                      )}
+                    </label>
+                    {undo.length > 0 && (
+                      <button
+                        type="button"
+                        aria-label={`Poništi: ${label}`}
+                        disabled={isBusy}
+                        onClick={() => onRevert(undo)}
+                      >
+                        Poništi
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    )
+
   return (
-    <dialog ref={dialog} className="gi-publish" aria-labelledby="gi-publish" onClose={onClose}>
-      <h2 id="gi-publish">Što objavljujete?</h2>
-      {waiting?.length === 0 && <p>Sve je već objavljeno.</p>}
-      {!waiting && errors.length === 0 && <p>Učitavam…</p>}
-      <ul>
-        {waiting?.map(({ doc, label, isMine, isNew, updatedAt }) => (
-          <li key={doc}>
-            <label>
-              <input
-                type="checkbox"
-                checked={chosen.has(doc)}
-                onChange={({ target }) => {
-                  const next = new Set(chosen)
-                  if (target.checked) next.add(doc)
-                  else next.delete(doc)
-                  setChosen(next)
-                }}
-              />
-              <span>
-                <strong>{label}</strong>
-                <small>
-                  {isMine ? 'Promijenjeno sada' : 'Ranija skica'}
-                  {!isMine && updatedAt && `, ${date.format(new Date(updatedAt))}`}
-                  {isNew && '. Posjetitelji ovo još ne vide.'}
-                </small>
-              </span>
-            </label>
-          </li>
-        ))}
-      </ul>
+    <Dialog
+      title={changes.length > 0 ? 'Što objavljujete?' : 'Sve je objavljeno'}
+      note={changes.length > 0 ? 'Posjetitelji će promjene vidjeti odmah.' : undefined}
+      closeLabel={changes.length > 0 ? 'Još ne' : 'Zatvori'}
+      onClose={onClose}
+      actions={
+        changes.length > 0 && (
+          <button
+            type="button"
+            className="gi-action gi-action--main"
+            disabled={isBusy || chosen.length === 0}
+            onClick={() => void publish()}
+          >
+            {isBusy
+              ? 'Objavljujem…'
+              : count > 0
+                ? `Objavi ${count} ${plural(count, 'promjenu', 'promjene', 'promjena')}`
+                : 'Odaberite što objaviti'}
+          </button>
+        )
+      }
+    >
+      {list(
+        null,
+        docs.filter((doc) => mine.has(doc)),
+      )}
+      {list(
+        'Ranije skice, objavite ih samo ako ste sigurni',
+        docs.filter((doc) => !mine.has(doc)),
+      )}
+      {changes.length > 0 && blankCount > 0 && (
+        <p className="gi-dialog__hint">
+          Na stranici je još {blankCount}{' '}
+          {plural(blankCount, 'prazno mjesto', 'prazna mjesta', 'praznih mjesta')}. Možete objaviti
+          i dopuniti poslije.
+        </p>
+      )}
       {errors.length > 0 && (
-        <div role="alert" className="gi-publish__errors">
+        <div role="alert" className="gi-dialog__error">
           {errors.map((message) => (
             <p key={message}>{message}</p>
           ))}
         </div>
       )}
-      <div className="gi-publish__actions">
-        <button type="button" className="gi-write__button" onClick={() => dialog.current?.close()}>
-          Odustani
-        </button>
-        <button
-          type="button"
-          className="gi-write__button gi-write__button--main"
-          disabled={isBusy || chosen.size === 0}
-          onClick={publishChosen}
-        >
-          {isBusy ? 'Objavljujem…' : 'Objavi odabrano'}
-        </button>
-      </div>
-    </dialog>
+    </Dialog>
   )
 }

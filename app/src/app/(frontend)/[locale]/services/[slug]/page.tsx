@@ -16,6 +16,7 @@ import {
   getSiteSettings,
   getStories,
   getStoriesPage,
+  isEditing,
 } from '@/lib/queries'
 import { buildSentences, sentenceText } from '@/lib/sentences'
 import { buildMetadata } from '@/lib/seo'
@@ -59,11 +60,12 @@ export default async function ServicePage(props: Props) {
   const data = await load(props)
   if (!data) notFound()
   const { locale, link, service, content } = data
-  const [home, settings, allStories, storiesPage] = await Promise.all([
+  const [home, settings, allStories, storiesPage, editing] = await Promise.all([
     getHome(locale),
     getSiteSettings(locale),
     getStories(locale),
     getStoriesPage(locale),
+    isEditing(),
   ])
   const sentence = buildSentences({ home, ...content }).find((s) => s.key === String(service.id))
   const stories = allStories.filter(({ service: ref }) => {
@@ -117,7 +119,7 @@ export default async function ServicePage(props: Props) {
                 </p>
               </div>
             ))}
-            {service.more && (
+            {(service.more || editing) && (
               <p className="whitespace-pre-line" {...edit('more', true)}>
                 {service.more}
               </p>

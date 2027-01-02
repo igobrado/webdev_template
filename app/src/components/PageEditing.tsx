@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
-import { readEditable, shownText, type EditorMessage, type PageMessage } from '@/lib/edit'
+import { BLANK, readEditable, shownText, type EditorMessage, type PageMessage } from '@/lib/edit'
 
 const SELECTOR = '[data-edit]'
 
@@ -31,6 +31,39 @@ function focusAt(element: HTMLElement, { clientX, clientY }: MouseEvent) {
   getSelection()?.addRange(range)
 }
 
+/** Tekstovni dijelovi praznih mjesta („[IME]”) u jednom tekstu. */
+function blanksIn(element: HTMLElement): { range: Range; text: string }[] {
+  const found: { range: Range; text: string }[] = []
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+  while (walker.nextNode()) {
+    const node = walker.currentNode
+    for (const match of (node.nodeValue ?? '').matchAll(BLANK)) {
+      const range = document.createRange()
+      range.setStart(node, match.index)
+      range.setEnd(node, match.index + match[0].length)
+      found.push({ range, text: match[0] })
+    }
+  }
+  return found
+}
+
+/** Bojom ih ističe preglednik, bez dodanih elemenata koji bi smetali Reactu i pisanju. */
+function highlightBlanks() {
+  if (!('highlights' in CSS)) return
+  const ranges = [...document.querySelectorAll<HTMLElement>(SELECTOR)].flatMap((element) =>
+    blanksIn(element).map(({ range }) => range),
+  )
+  CSS.highlights.set('blank', new Highlight(...ranges))
+}
+
+function select(range: Range) {
+  getSelection()?.removeAllRanges()
+  getSelection()?.addRange(range)
+}
+
+const GOTO_RETRY_MS = 150
+const GOTO_GIVE_UP_MS = 6000
+
 /** Tekst u kojem se upravo piše; njega nitko drugi ne smije prepisati. */
 const writingIn = (): HTMLElement | null =>
   document.hasFocus() ? (document.activeElement?.closest<HTMLElement>(SELECTOR) ?? null) : null
@@ -47,6 +80,7 @@ export function PageEditing() {
     let outdated = false
     let turn = 0
     let before = ''
+    let searching: ReturnType<typeof setTimeout>
 
     const sync = () => {
       const active = writingIn()
@@ -58,6 +92,7 @@ export function PageEditing() {
         const shown = shownText(element, value)
         if (element.textContent !== shown) element.textContent = shown
       }
+      highlightBlanks()
     }
     // tekstovi složeni od više polja (naslov upita, gumbi) osvježe se kad se ne piše
     const refresh = () => {
@@ -80,6 +115,7 @@ export function PageEditing() {
       if (!value && !element.textContent) element.replaceChildren()
       typed.set(element.dataset.edit!, value)
       send({ type: 'edit-text', target: element.dataset.edit!, value, before, turn })
+      highlightBlanks()
     }
     const onFocusOut = () =>
       setTimeout(() => {
@@ -100,6 +136,42 @@ export function PageEditing() {
       event.preventDefault()
       event.stopPropagation()
       if (element && element !== writingIn()) focusAt(element, event)
+    }
+    // klik u prazno mjesto označi ga cijelog, pa se odmah piše preko njega
+    const onMouseUp = ({ target }: MouseEvent) => {
+      const element = (target as Element).closest<HTMLElement>(SELECTOR)
+      if (!element) return
+      setTimeout(() => {
+        const selection = getSelection()
+        if (!selection?.isCollapsed || !selection.anchorNode) return
+        const { anchorNode, anchorOffset } = selection
+        const blank = blanksIn(element).find(({ range }) =>
+          range.isPointInRange(anchorNode, anchorOffset),
+        )
+        if (blank) select(blank.range)
+      })
+    }
+    /** Nova stavka stigne tek nakon osvježavanja, pa se traži dok se ne pojavi. */
+    const goTo = (target: string, blank: string | undefined, started = Date.now()) => {
+      clearTimeout(searching)
+      const wanted = CSS.escape(target)
+      const element = [
+        ...document.querySelectorAll<HTMLElement>(
+          `[data-edit="${wanted}"], [data-photo="${wanted}"]`,
+        ),
+      ].find((el) => el.getClientRects().length > 0)
+      if (!element) {
+        if (Date.now() - started > GOTO_GIVE_UP_MS) send({ type: 'edit-missing', target })
+        else searching = setTimeout(() => goTo(target, blank, started), GOTO_RETRY_MS)
+        return
+      }
+      element.scrollIntoView({ block: 'center', behavior: 'instant' })
+      window.focus()
+      element.focus({ preventScroll: true })
+      if (!element.matches(SELECTOR)) return
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      select(blanksIn(element).find(({ text }) => text === blank)?.range ?? range)
     }
     const onKeyDown = (event: KeyboardEvent) => {
       const element = (event.target as Element).closest<HTMLElement>(SELECTOR)
@@ -130,6 +202,10 @@ export function PageEditing() {
       } else if (data?.type === 'edit-saved') {
         outdated = true
         refresh()
+      } else if (data?.type === 'edit-reload') {
+        location.reload()
+      } else if (data?.type === 'edit-goto') {
+        goTo(data.target, data.blank)
       }
     }
 
@@ -142,6 +218,7 @@ export function PageEditing() {
     addEventListener('focusout', onFocusOut, capture)
     addEventListener('input', onInput, capture)
     addEventListener('click', onClick, capture)
+    addEventListener('mouseup', onMouseUp, capture)
     addEventListener('keydown', onKeyDown, capture)
     addEventListener('keyup', onKeyUp, capture)
     addEventListener('dragstart', block, capture)
@@ -150,6 +227,7 @@ export function PageEditing() {
     addEventListener('message', onMessage, { signal: listeners.signal })
     send({ type: 'edit-ready' })
     return () => {
+      clearTimeout(searching)
       observer.disconnect()
       listeners.abort()
     }
@@ -157,11 +235,12 @@ export function PageEditing() {
 
   return (
     <style>{`
-      [data-edit] { cursor: text; white-space: pre-wrap; outline: 1.5px dashed color-mix(in srgb, currentColor 50%, transparent); outline-offset: 3px; }
+      [data-edit] { cursor: text; white-space: pre-wrap; outline-offset: 3px; border-radius: 2px; }
       [data-edit]:hover { outline: 2px solid currentColor; }
       [data-edit]:focus, [data-edit]:focus-visible { outline: 3px solid currentColor; box-shadow: none; }
       [data-edit].bg-accent { outline-offset: -5px; }
       [aria-pressed="false"] [data-edit] { cursor: pointer; outline: none; }
+      ::highlight(blank) { background-color: color-mix(in srgb, #8fae9a 45%, transparent); text-decoration: underline dashed 2px; text-underline-offset: 5px; }
       [data-edit]:empty { display: inline-block; min-width: 6em; }
       [data-edit]:empty::before { content: 'Upišite tekst'; opacity: .6; }
     `}</style>

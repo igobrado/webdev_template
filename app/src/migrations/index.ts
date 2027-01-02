@@ -2,6 +2,7 @@ import * as migration_20261229_095055_initial from './20261229_095055_initial';
 import * as migration_20261229_104810_price_i_iskustva from './20261229_104810_price_i_iskustva';
 import * as migration_20261229_115005_stranice_usluga from './20261229_115005_stranice_usluga';
 import * as migration_20270102_104821_skice from './20270102_104821_skice';
+import * as migration_20270102_190741_brisanje_i_skice_izbora from './20270102_190741_brisanje_i_skice_izbora';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20270102_104821_skice.up,
     down: migration_20270102_104821_skice.down,
-    name: '20270102_104821_skice'
+    name: '20270102_104821_skice',
+  },
+  {
+    up: migration_20270102_190741_brisanje_i_skice_izbora.up,
+    down: migration_20270102_190741_brisanje_i_skice_izbora.down,
+    name: '20270102_190741_brisanje_i_skice_izbora'
   },
 ];

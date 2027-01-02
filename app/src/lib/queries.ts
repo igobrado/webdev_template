@@ -3,7 +3,9 @@ import { headers } from 'next/headers'
 import { cache } from 'react'
 
 import type { Locale } from '@/i18n/config'
+import { isKept } from '@/fields/removed'
 import type { User } from '@/payload-types'
+import { EDIT_HEADER } from './edit'
 import { getPayloadClient } from './payload'
 import { PREVIEW_HEADER } from './preview'
 import { CONTENT_TAG } from './revalidate'
@@ -20,6 +22,10 @@ const getPreviewUser = cache(async (): Promise<User | null> => {
 })
 
 export const isPreview = async (): Promise<boolean> => Boolean(await getPreviewUser())
+
+/** Stranica u ekranu za uređivanje: uz tekstove se crtaju i alati za stavke, slike i skice. */
+export const isEditing = async (): Promise<boolean> =>
+  (await headers()).get(EDIT_HEADER) === '1' && (await isPreview())
 
 // Svi upiti za javne stranice idu kroz ovaj file. Rezultati se cacheiraju pod jednim tagom, a svaka izmjena u
 // adminu ga poništava. Pregled uživo zaobilazi cache. Stranice su dinamičke, pa build ne treba bazu.
@@ -61,7 +67,7 @@ export const getServices = query('services', async (access, locale: Locale) => {
     payload.find({ collection: 'subjects', ...options }),
     payload.find({ collection: 'services', ...options }),
   ])
-  return { subjects: subjects.docs, services: services.docs }
+  return { subjects: subjects.docs, services: services.docs.filter(isKept) }
 })
 
 /** Izjave klijenata na početnoj, redom iz admina. */
@@ -75,7 +81,7 @@ export const getTestimonials = query('testimonials', async (access, locale: Loca
     sort: '_order',
     ...access,
   })
-  return docs
+  return docs.filter(isKept)
 })
 
 export const getStories = query('stories', async (access, locale: Locale) => {
@@ -88,7 +94,7 @@ export const getStories = query('stories', async (access, locale: Locale) => {
     sort: '_order',
     ...access,
   })
-  return docs
+  return docs.filter(isKept)
 })
 
 export const getStoriesPage = query('stories-page', async (access, locale: Locale) => {
@@ -107,29 +113,17 @@ export const getServiceLinks = query('service-links', async (access): Promise<Se
     depth: 0,
     pagination: false,
     sort: '_order',
-    select: { slug: true, updatedAt: true },
+    select: { slug: true, updatedAt: true, removed: true },
     ...access,
   })
-  return docs.flatMap(({ id, updatedAt, ...doc }) => {
+  return docs.filter(isKept).flatMap(({ id, updatedAt, ...doc }) => {
     const slug = doc.slug as unknown as Partial<Record<Locale, string>> | null
     return slug?.hr ? [{ id, updatedAt, slug: { hr: slug.hr, en: slug.en || slug.hr } }] : []
   })
 })
 
-export const getPage = query('page', async (access, locale: Locale, slug: string) => {
-  const payload = await getPayloadClient()
-  const { docs } = await payload.find({
-    collection: 'pages',
-    locale,
-    where: { slug: { equals: slug } },
-    depth: 1,
-    limit: 1,
-    ...access,
-  })
-  return docs[0] ?? null
-})
-
 export type PageLink = {
+  id: number
   title: Record<Locale, string>
   slug: Record<Locale, string>
   showInNav: boolean
@@ -156,6 +150,7 @@ export const getPageLinks = query('page-links', async (access): Promise<PageLink
     if (!slug?.hr) return []
     return [
       {
+        id: doc.id,
         slug: { hr: slug.hr, en: slug.en || slug.hr },
         title: { hr: title?.hr ?? slug.hr, en: title?.en || title?.hr || slug.hr },
         showInNav: Boolean(doc.showInNav),
@@ -165,3 +160,22 @@ export const getPageLinks = query('page-links', async (access): Promise<PageLink
     ]
   })
 })
+
+const getPageById = query('page', async (access, locale: Locale, id: number) => {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'pages',
+    locale,
+    where: { id: { equals: id } },
+    depth: 1,
+    limit: 1,
+    ...access,
+  })
+  return docs[0] ?? null
+})
+
+/** Traži se među poveznicama, jer neprevedena stranica i na engleskom ima hrvatsku adresu. */
+export async function getPage(locale: Locale, slug: string) {
+  const link = (await getPageLinks()).find((page) => page.slug[locale] === slug)
+  return link ? getPageById(locale, link.id) : null
+}

@@ -2,6 +2,7 @@ import { Gutter, SetStepNav } from '@payloadcms/ui'
 import Link from 'next/link'
 import type { ListViewServerProps } from 'payload'
 
+import { isKept } from '@/fields/removed'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import { buildSentences, sentenceText } from '@/lib/sentences'
 import { HomeTabLink } from './HomeTabLink'
@@ -19,13 +20,14 @@ export async function Questions({ payload, user, locale }: ListViewServerProps) 
   const list = { pagination: false, sort: '_order', ...access } as const
   const [home, subjects, services] = await Promise.all([
     payload.findGlobal({ slug: 'home', draft: true, ...access }),
-    payload.find({ collection: 'subjects', ...list }),
+    payload.find({ collection: 'subjects', draft: true, ...list }),
     payload.find({ collection: 'services', draft: true, ...list }),
   ])
-  const sentences = buildSentences({ home, subjects: subjects.docs, services: services.docs })
-  const byId = new Map(services.docs.map((doc) => [String(doc.id), doc]))
+  const kept = services.docs.filter(isKept)
+  const sentences = buildSentences({ home, subjects: subjects.docs, services: kept })
+  const byId = new Map(kept.map((doc) => [String(doc.id), doc]))
   const known = new Set(sentences.map((s) => s.key))
-  const unfinished = services.docs.filter((doc) => !known.has(String(doc.id)))
+  const unfinished = kept.filter((doc) => !known.has(String(doc.id)))
   const movable = (doc?: { id: number; _order?: string | null }): Movable | undefined =>
     doc && { id: doc.id, key: doc._order }
 

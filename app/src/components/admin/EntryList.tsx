@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { ListViewServerProps } from 'payload'
 import type { ReactNode } from 'react'
 
+import { isKept } from '@/fields/removed'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import { HomeTabLink } from './HomeTabLink'
 import { storiesHref, storiesPageHref, testimonialsHref } from './links'
@@ -93,7 +94,7 @@ export async function TestimonialList(props: ListViewServerProps) {
       title="Iskustva klijenata"
       add="Novo iskustvo"
       empty="Još nema nijednog iskustva."
-      entries={docs.map((doc) => ({
+      entries={docs.filter(isKept).map((doc) => ({
         id: doc.id,
         order: doc._order,
         title: doc.author || 'Bez imena',
@@ -116,7 +117,7 @@ export async function StoryList(props: ListViewServerProps) {
       title="Priče s terena"
       add="Nova priča"
       empty="Još nema nijedne priče."
-      entries={docs.map((doc) => ({
+      entries={docs.filter(isKept).map((doc) => ({
         id: doc.id,
         order: doc._order,
         title: doc.title || 'Priča bez naslova',

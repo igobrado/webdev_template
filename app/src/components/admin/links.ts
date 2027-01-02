@@ -1,53 +1,9 @@
-export type AdminLink = { href: string; label: string; hint: string }
-
 const collection = (slug: string) => `/admin/collections/${slug}`
 const global = (slug: string) => `/admin/globals/${slug}`
 
-/** Sadržaj stranice, redom kojim ga vlasnik najčešće mijenja. Isti popis je u izborniku i na početnoj ploči. */
-export const contentLinks: AdminLink[] = [
-  {
-    href: global('home'),
-    label: 'Početna stranica',
-    hint: 'Naslovi, predstavljanje i obrazac',
-  },
-  {
-    href: collection('services'),
-    label: 'Pitanja i odgovori',
-    hint: 'Što posjetitelj bira i što mu stranica odgovori',
-  },
-  {
-    href: collection('testimonials'),
-    label: 'Iskustva klijenata',
-    hint: 'Što su klijenti rekli, na početnoj stranici',
-  },
-  {
-    href: collection('stories'),
-    label: 'Priče s terena',
-    hint: 'Problemi koje ste riješili, na zasebnoj stranici',
-  },
-  {
-    href: global('interface'),
-    label: 'Izbornik i poruke',
-    hint: 'Izbornik, greške u obrascu i nepostojeća stranica',
-  },
-  {
-    href: collection('pages'),
-    label: 'Ostale stranice',
-    hint: 'Privatnost, Impressum i nove tekstualne stranice',
-  },
-  { href: collection('media'), label: 'Slike', hint: 'Sve učitane fotografije i njihovi opisi' },
-]
-
-export const companyLinks: AdminLink[] = [
-  {
-    href: global('site-settings'),
-    label: 'Podaci o firmi',
-    hint: 'Telefon, podnožje, Google i adresa za upite',
-  },
-]
-
-/** Ekran na kojem se piše izravno po stranici. */
-export const writeHref = '/admin/uredi'
+/** Ekran sa stranicom i postavkama; na njega vodi i sam /admin. */
+export const siteHref = '/admin/uredi'
+export const settingsHref = `${siteHref}?dio=postavke`
 export const inquiriesHref = collection('inquiries')
 export const usersHref = collection('users')
 export const servicesHref = collection('services')
@@ -55,3 +11,27 @@ export const testimonialsHref = collection('testimonials')
 export const storiesHref = collection('stories')
 export const storiesPageHref = global('stories-page')
 export const subjectsHref = collection('subjects')
+
+/** Obrasci za sve što se rijetko mijenja; popis je u Postavkama. */
+export const formLinks: { href: string; label: string; hint: string }[] = [
+  {
+    href: servicesHref,
+    label: 'Pitanja i odgovori',
+    hint: 'Novi izbor uz „Što imate?”, premještanje rečenice i adresa usluge',
+  },
+  { href: global('home'), label: 'Početna', hint: 'Svi tekstovi, i oni koji se rijetko vide' },
+  { href: storiesHref, label: 'Priče s terena', hint: 'Veza priče s rečenicom na početnoj' },
+  { href: testimonialsHref, label: 'Iskustva klijenata', hint: 'Popis svih izjava' },
+  {
+    href: collection('pages'),
+    label: 'Tekstualne stranice',
+    hint: 'Nova stranica, odlomci, poveznice i mjesto u izborniku',
+  },
+  { href: collection('media'), label: 'Slike', hint: 'Sve učitane fotografije i njihovi opisi' },
+  { href: global('interface'), label: 'Izbornik i poruke', hint: 'Kratki tekstovi svih stranica' },
+  {
+    href: global('site-settings'),
+    label: 'Podaci o firmi',
+    hint: 'Sva polja, i slika za dijeljenje',
+  },
+]

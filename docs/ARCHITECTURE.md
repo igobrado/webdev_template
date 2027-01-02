@@ -63,15 +63,17 @@ CMS odbija slug koji je već ruta aplikacije.
 - **Pitanja i odgovori:** ekran `components/admin/Questions` zamjenjuje popis kolekcije `services`; rečenica se popunjava u `SentenceField`, a tekst gumba nastaje iz nje (`lib/ending.ts`).
 - **Iskustva i priče:** dok ništa nije objavljeno, na početnoj nema dijela s iskustvima, a stranica priča vraća 404 i nema je u izborniku. Seed ih upisuje samo kao skice. Popis u adminu je `components/admin/EntryList`.
 - **Tražilice:** svaka objavljena usluga ima stranicu s istim odgovorom; adresa nastaje iz naslova pri prvoj objavi. `lib/business.ts` ispisuje podatke o firmi (schema.org) iz Podataka o firmi, a prvi grad iz polja „Gdje radite” dodaje se u naslove usluga. `robots.txt` dopušta slike pod `/api/media/file/`.
-- **Skice:** usluge, stranice i globali spremaju se sami kao skica; javnost vidi zadnju objavu.
+- **Skice:** usluge, izbori, iskustva, priče, stranice i globali spremaju se kao skica; javnost vidi zadnju objavu. Brisanje na stranici samo postavi `removed` (`fields/removed.ts`), a dokument se briše pri objavi. Svaki popis koji čita skice mora izostaviti takve (`isKept`).
 - **Pregled uživo:** admin otvara stranicu s `?preview=1`, `proxy.ts` to prenosi u header, a `lib/queries.ts` vraća skicu samo prijavljenom korisniku i bez cachea. `admin/PreviewFollow` javlja koje se polje uređuje, a `PreviewTarget` pregled pomakne do tog teksta. Klik na tekst odgovora u pregledu otvara ga u ladici (`admin/AnswerEditor`).
-- **Piši po stranici:** ekran `/admin/uredi` (`admin/PageEditView`, `PageEditor`) u okviru otvara pregled s `&uredi=1`, a `PageEditing` u njemu pretvara svaki element s `data-edit` u polje. Oznaku daje `editable()` iz `lib/edit.ts` (dokument i put polja); element smije imati samo taj tekst. Upisano sprema admin kroz REST kao skicu, polje po polje. Nova vidljiva riječ iz CMS-a treba tu oznaku. `subjects` nema skicu, pa njegove izmjene čekaju gumb Objavi. Popis za objavu unaprijed označuje samo ono što je mijenjano na tom ekranu. Obrasci ostaju za slike, tekstualne stranice i tekstove koji se na stranici ne vide.
+- **Admin:** `/admin` preusmjerava na `/admin/uredi` (`admin/PageEditView`, `PageEditor`). Tri kartice (`Bar`): Stranica, Upiti (`Inbox`, zamjenjuje popis kolekcije) i Postavke (`SettingsPanel`; polja su u `settings.ts`). Payloadovi obrasci ostaju za rijetke poslove, a popis im je u Postavkama (`links.ts`).
+- **Uređivanje na stranici:** okvir otvara pregled s `&uredi=1`. `PageEditing` pretvara svaki element s `data-edit` u polje, a `EditControls` crta alate za stavke, slike i skice; oboje samo javljaju što je traženo (`lib/edit.ts`). Oznaku daje `editable()`, a element smije imati samo taj tekst. Nova vidljiva riječ iz CMS-a treba tu oznaku.
+- **Spremanje i objava:** `PageEditor` drži sav sadržaj, objavljeno i skicu, na svim jezicima (`admin/content.ts`) i sprema ga kroz REST (`page-drafts.ts`). Iz razlike nastaje popis za objavu. Unaprijed je označeno samo ono što je mijenjano u tom pregledniku. Prazna mjesta su riječi velikim slovima u uglatim zagradama. Povijest vraća objavljenu verziju kao skicu. Novo polje treba naziv u `FIELDS`, a polje bez prijevoda i redak u `SHARED`.
 - **Prazna baza:** u produkciji početne tekstove upisuje `onInit` (`seed/content.ts`), u devu `make seed`. Čim početna postoji, ne diraju se.
 
 ## 5. Prava pristupa
 | Kolekcija | Javnost | Urednik | Vlasnik |
 |---|---|---|---|
-| `pages`, `services`, `testimonials`, `stories`, `stories-page`, `home`, `interface`, `site-settings` | objavljeno (bez `inquiryNotifyTo`) | sve | sve |
+| `pages`, `services`, `subjects`, `testimonials`, `stories`, `stories-page`, `home`, `interface`, `site-settings` | objavljeno (bez `inquiryNotifyTo`) | sve | sve |
 | `media`, `subjects` | čitanje | sve | sve |
 | `inquiries` | samo slanje kroz formu | ništa | sve |
 | `users` | ništa | samo sebe | sve |

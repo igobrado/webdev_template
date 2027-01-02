@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   // blokira svoje skripte tuđim adresama, pa se stranica prikaže, ali izbornik, lightbox i animacije ne rade.
   allowedDevOrigins: ['*.local', '192.168.*.*'],
   experimental: { globalNotFound: true },
+  // prvi ekran admina je sama stranica
+  redirects: async () => [{ source: '/admin', destination: '/admin/uredi', permanent: false }],
   // Slike poslužuje Payload u vlastitim veličinama, pa Next optimizer nije potreban.
   images: { unoptimized: true },
   webpack: (webpackConfig) => {

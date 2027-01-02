@@ -3,19 +3,21 @@
 import { editable, editableAnswer } from '@/lib/edit'
 import { SERVICE_PARAM } from '@/lib/preview'
 import { endingText } from '@/lib/sentences'
+import { AddItem, ItemTools } from '../EditControls'
 import { useSentence } from './SentenceContext'
 
 type Props = {
   heading?: string | null
   /** adresa stranice usluge po ključu rečenice */
   pages: Record<string, string>
+  editing?: boolean
 }
 
 /**
  * Usluge složene po onome što posjetitelj ima. Nastavak slaže rečenicu na vrhu (bez JavaScripta kroz
  * poveznicu), a naziv vodi na stranicu usluge.
  */
-export function ServiceList({ heading, pages }: Props) {
+export function ServiceList({ heading, pages, editing }: Props) {
   const { sentences, pick } = useSentence()
   const services = sentences.filter((s) => !s.isOther)
   const groups = [...new Set(services.map((s) => s.subjectId))].map((id) =>
@@ -39,46 +41,57 @@ export function ServiceList({ heading, pages }: Props) {
                 <span {...editable('home', 'hero.start')}>{start}</span>{' '}
                 <span {...editable(`subjects/${subjectId}`, 'word')}>{word}</span>
               </h3>
-              <ul className="divide-y divide-line">
-                {group.map((s) => (
-                  <li
-                    key={s.key}
-                    className="grid items-center gap-x-8 py-3 md:min-h-14 md:grid-cols-2 md:py-2"
-                  >
-                    <a
-                      href={`?${SERVICE_PARAM}=${s.key}#vrh`}
-                      onClick={(event) => {
-                        if (event.metaKey || event.ctrlKey || event.shiftKey) return
-                        event.preventDefault()
-                        pick(s.key)
-                        document.getElementById('vrh')?.scrollIntoView()
-                        document.getElementById('recenica')?.focus({ preventScroll: true })
-                      }}
-                      className="py-1 font-semibold underline-offset-4 hover:underline"
+              <div>
+                <ul className="divide-y divide-line">
+                  {group.map((s, i) => (
+                    <li
+                      key={s.key}
+                      className={`group/item relative grid items-center gap-x-8 py-3 md:min-h-14 md:grid-cols-2 md:py-2 ${editing ? 'md:pr-40' : ''}`}
                     >
-                      {/* čitači čuju cijelu rečenicu, i izvan skupine */}
-                      <span className="sr-only">
-                        {start} {word}
-                        {/^[,;:–]/.exec(s.ending)?.[0]}{' '}
-                      </span>
-                      {endingText(s)}
-                    </a>
-                    {pages[s.key] ? (
                       <a
-                        href={pages[s.key]}
-                        className="justify-self-start py-1 text-muted underline underline-offset-4 hover:text-ink"
-                        {...editableAnswer(s, 'title')}
+                        href={`?${SERVICE_PARAM}=${s.key}#vrh`}
+                        onClick={(event) => {
+                          if (event.metaKey || event.ctrlKey || event.shiftKey) return
+                          event.preventDefault()
+                          pick(s.key)
+                          document.getElementById('vrh')?.scrollIntoView()
+                          document.getElementById('recenica')?.focus({ preventScroll: true })
+                        }}
+                        className="py-1 font-semibold underline-offset-4 hover:underline"
                       >
-                        {s.title}
+                        {/* čitači čuju cijelu rečenicu, i izvan skupine */}
+                        <span className="sr-only">
+                          {start} {word}
+                          {/^[,;:–]/.exec(s.ending)?.[0]}{' '}
+                        </span>
+                        {endingText(s)}
                       </a>
-                    ) : (
-                      <span className="py-1 text-muted" {...editableAnswer(s, 'title')}>
-                        {s.title}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+                      {pages[s.key] ? (
+                        <a
+                          href={pages[s.key]}
+                          className="justify-self-start py-1 text-muted underline underline-offset-4 hover:text-ink"
+                          {...editableAnswer(s, 'title')}
+                        >
+                          {s.title}
+                        </a>
+                      ) : (
+                        <span className="py-1 text-muted" {...editableAnswer(s, 'title')}>
+                          {s.title}
+                        </span>
+                      )}
+                      {editing && (
+                        <ItemTools
+                          doc={`services/${s.key}`}
+                          name={s.title}
+                          isFirst={i === 0}
+                          isLast={i === group.length - 1}
+                        />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {editing && <AddItem to={`services/${subjectId}`}>Dodaj rečenicu</AddItem>}
+              </div>
             </div>
           )
         })}

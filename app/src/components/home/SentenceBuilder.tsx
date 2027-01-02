@@ -2,6 +2,7 @@
 
 import { editable, editableAnswer } from '@/lib/edit'
 import type { Home, Subject } from '@/payload-types'
+import { AddItem, DrawingEditor } from '../EditControls'
 import { Drawing } from './Drawing'
 import { useSentence } from './SentenceContext'
 
@@ -29,8 +30,10 @@ const Choices = ({ label, edit, id, children }: GroupProps) => (
   </div>
 )
 
+type Props = { texts: Home['hero']; subjects: Subject[]; editing?: boolean }
+
 /** Prvi ekran: velika rečenica, gumbi kojima se slaže i skica koja je prati. */
-export function SentenceBuilder({ texts, subjects }: { texts: Home['hero']; subjects: Subject[] }) {
+export function SentenceBuilder({ texts, subjects, editing }: Props) {
   const { sentences, current, picked, pick } = useSentence()
   const firstOf = (id: number) => sentences.find((s) => s.subjectId === id)
 
@@ -102,13 +105,20 @@ export function SentenceBuilder({ texts, subjects }: { texts: Home['hero']; subj
                 onPick={() => pick(s.key)}
               />
             ))}
+          {editing && <AddItem to={`services/${current.subjectId}`}>Dodaj</AddItem>}
         </Choices>
       </div>
       <div className="max-w-[520px] lg:max-w-none">
-        <Drawing name={current.drawing} />
-        {texts?.drawingNote && (
+        {editing && !current.isOther ? (
+          <DrawingEditor doc={`services/${current.key}`}>
+            <Drawing name={current.drawing} />
+          </DrawingEditor>
+        ) : (
+          <Drawing name={current.drawing} />
+        )}
+        {(texts?.drawingNote || editing) && (
           <p className="mt-2 text-note" {...editable('home', 'hero.drawingNote')}>
-            {texts.drawingNote}
+            {texts?.drawingNote}
           </p>
         )}
       </div>

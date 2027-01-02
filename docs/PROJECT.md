@@ -34,6 +34,6 @@
 ## Otvorena pitanja
 - Tko je ovlašteni inženjer i broj ovlaštenja; koja mjesta firma pokriva; pristup Google profilu
 - Stvarna iskustva klijenata (uz pristanak) i priče; u adminu su samo predlošci
-- Podaci u uglatim zagradama; popis je na početnoj ploči admina
+- Podaci u uglatim zagradama; admin vodi od jednog do drugog gumbom „Sljedeće”
 - Jesu li opisi usluga i skice stručno točni (treba potvrditi ovlašteni geodet)
 - Nudi li se legalizacija i postoji li izvorni vektorski logo

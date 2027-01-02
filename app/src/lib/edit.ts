@@ -1,7 +1,11 @@
 import { cleanEnding, lowerFirst, upperFirst, type Sentence } from './sentences'
 
-/** Parametar kojim ekran „Piši po stranici” uključuje pisanje; vrijedi samo uz pregled, dakle uz prijavu. */
+/** Parametar kojim ekran Stranica u adminu uključuje uređivanje; vrijedi samo uz pregled, dakle uz prijavu. */
 export const EDIT_PARAM = 'uredi'
+export const EDIT_HEADER = 'x-edit'
+
+/** Podatak koji vlasnik još nije upisao: velika slova u uglatim zagradama, npr. „[IME I PREZIME]”. */
+export const BLANK = /\[\p{Lu}[\p{Lu}\d -]+\]/gu
 
 /**
  * Kako se spremljeni tekst razlikuje od prikazanog:
@@ -52,7 +56,18 @@ export function shownText(element: HTMLElement, value: string): string {
 export type PageMessage =
   | { type: 'edit-ready' }
   | { type: 'edit-text'; target: string; value: string; before: string; turn: number }
+  | { type: 'edit-act'; act: EditAct; target: string }
+  /** traženi tekst se na ovoj stranici ne vidi */
+  | { type: 'edit-missing'; target: string }
+
+/** Što se osim teksta mijenja na stranici; `add` gađa kolekciju ili `services/{id početka}`, ostalo dokument. */
+export type EditAct = 'add' | 'up' | 'down' | 'remove' | 'photo' | 'drawing'
 
 /** Ekran za pisanje → stranica. */
 export type EditorMessage =
-  { type: 'edit-set'; target: string; value: string } | { type: 'edit-saved' }
+  | { type: 'edit-set'; target: string; value: string }
+  | { type: 'edit-saved' }
+  /** izmjene izvan stranice (poništeno, vraćena verzija): učitaj je ispočetka */
+  | { type: 'edit-reload' }
+  /** pomakni se do teksta i označi prazno mjesto (ili cijeli tekst) */
+  | { type: 'edit-goto'; target: string; blank?: string }

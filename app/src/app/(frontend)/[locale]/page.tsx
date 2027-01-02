@@ -19,6 +19,7 @@ import {
   getServices,
   getSiteSettings,
   getTestimonials,
+  isEditing,
 } from '@/lib/queries'
 import { buildSentences } from '@/lib/sentences'
 import { buildMetadata } from '@/lib/seo'
@@ -50,13 +51,14 @@ const renderTime = () => Date.now()
 export default async function HomePage({ params, searchParams }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const [home, content, settings, testimonials, serviceLinks, query] = await Promise.all([
+  const [home, content, settings, testimonials, serviceLinks, query, editing] = await Promise.all([
     getHome(locale),
     getServices(locale),
     getSiteSettings(locale),
     getTestimonials(locale),
     getServiceLinks(),
     searchParams,
+    isEditing(),
   ])
   const sentences = buildSentences({ home, ...content })
   const service = query[SERVICE_PARAM]
@@ -73,17 +75,18 @@ export default async function HomePage({ params, searchParams }: Props) {
     >
       <JsonLd data={{ '@context': 'https://schema.org', ...businessData(settings) }} />
       <div id="vrh">
-        <SentenceBuilder texts={home.hero} subjects={content.subjects} />
+        <SentenceBuilder texts={home.hero} subjects={content.subjects} editing={editing} />
         <Answer texts={home.answer} />
       </div>
       <ServiceList
         heading={home.services?.heading}
+        editing={editing}
         pages={Object.fromEntries(
           serviceLinks.map(({ id, slug }) => [id, href(locale, 'service', { slug: slug[locale] })]),
         )}
       />
-      <Person texts={home.person} />
-      <Testimonials heading={home.testimonials?.heading} items={testimonials} />
+      <Person texts={home.person} editing={editing} />
+      <Testimonials heading={home.testimonials?.heading} items={testimonials} editing={editing} />
       <InquiryForm
         locale={locale}
         texts={home.inquiry ?? {}}

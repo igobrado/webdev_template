@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated, authenticatedOrPublished } from '@/access'
 import { autosavedDrafts } from '@/fields/drafts'
+import { removedField } from '@/fields/removed'
 import { longText, text } from '@/fields/text'
 import { livePreview, storyAnchor } from '@/lib/preview'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/lib/revalidate'
@@ -55,6 +56,7 @@ export const Stories: CollectionConfig = {
         description: 'Ispod priče se pojavi poveznica na tu rečenicu i odgovor.',
       },
     },
+    removedField,
   ],
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
 }

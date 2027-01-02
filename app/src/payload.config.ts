@@ -48,9 +48,10 @@ const config = buildConfig({
     components: {
       providers: ['@/components/admin/Font#Font', '@/components/admin/PreviewFollow#PreviewFollow'],
       graphics: { Logo: '@/components/admin/Brand#Logo', Icon: '@/components/admin/Brand#Icon' },
-      beforeNavLinks: ['@/components/admin/Navigation#Navigation'],
+      // vlastita gornja traka umjesto Payloadovog bočnog izbornika
+      Nav: '@/components/admin/Nothing#Nothing',
+      header: ['@/components/admin/FormBar#FormBar'],
       views: {
-        dashboard: { Component: '@/components/admin/Dashboard#Dashboard' },
         write: { Component: '@/components/admin/PageEditView#PageEditView', path: '/uredi' },
       },
     },
@@ -65,7 +66,16 @@ const config = buildConfig({
     fallback: true,
   },
   // jezik sučelja admina
-  i18n: { supportedLanguages: { hr }, fallbackLanguage: 'hr' },
+  i18n: {
+    supportedLanguages: { hr },
+    fallbackLanguage: 'hr',
+    translations: {
+      hr: {
+        general: { createNew: 'Dodaj' },
+        upload: { bulkUpload: 'Dodaj više slika' },
+      },
+    },
+  },
   collections: [Services, Subjects, Testimonials, Stories, Pages, Media, Inquiries, Users],
   globals: [Home, StoriesPage, SiteSettings, Interface],
   editor: lexicalEditor(),

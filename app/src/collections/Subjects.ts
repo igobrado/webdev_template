@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { anyone, authenticated } from '@/access'
+import { authenticated, authenticatedOrPublished } from '@/access'
+import { autosavedDrafts } from '@/fields/drafts'
 import { text } from '@/fields/text'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/lib/revalidate'
 
@@ -15,7 +16,13 @@ export const Subjects: CollectionConfig = {
     description: 'Gumb ispod pitanja „Što imate?” na početnoj stranici.',
   },
   orderable: true,
-  access: { read: anyone, create: authenticated, update: authenticated, delete: authenticated },
+  access: {
+    read: authenticatedOrPublished,
+    create: authenticated,
+    update: authenticated,
+    delete: authenticated,
+  },
+  versions: { ...autosavedDrafts, maxPerDoc: 30 },
   fields: [
     text('label', 'Tekst na gumbu', { placeholder: 'Zemljište' }),
     text('word', 'Riječ u rečenici', {

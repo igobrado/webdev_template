@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { ButtonLink } from '@/components/Button'
+import { AddItem, ItemTools, PhotoEditor } from '@/components/EditControls'
 import { Picture } from '@/components/Picture'
 import { isLocale } from '@/i18n/config'
 import { homeSection, href } from '@/i18n/routes'
@@ -14,6 +15,7 @@ import {
   getSiteSettings,
   getStories,
   getStoriesPage,
+  isEditing,
   isPreview,
 } from '@/lib/queries'
 import { buildSentences, sentenceText } from '@/lib/sentences'
@@ -41,7 +43,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function StoriesPage({ params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const [stories, preview] = await Promise.all([getStories(locale), isPreview()])
+  const [stories, preview, editing] = await Promise.all([
+    getStories(locale),
+    isPreview(),
+    isEditing(),
+  ])
   if (stories.length === 0 && !preview) notFound()
 
   const [texts, home, content, { nav }] = await Promise.all([
@@ -58,7 +64,7 @@ export default async function StoriesPage({ params }: Props) {
         <h1 className="max-w-[14em] text-h1" {...editable('stories-page', 'title')}>
           {texts.title}
         </h1>
-        {texts.intro && (
+        {(texts.intro || editing) && (
           <p
             className="max-w-prose text-lead whitespace-pre-line"
             {...editable('stories-page', 'intro', { lines: true })}
@@ -70,7 +76,7 @@ export default async function StoriesPage({ params }: Props) {
 
       <div className="bg-surface text-ink">
         <div className="wrap divide-y divide-line">
-          {stories.map((story) => {
+          {stories.map((story, i) => {
             const { service } = story
             const id = service && typeof service === 'object' ? service.id : service
             const same = sentences.get(String(id))
@@ -83,30 +89,38 @@ export default async function StoriesPage({ params }: Props) {
               <article
                 key={story.id}
                 id={storyAnchor(story.id)}
-                className="grid items-start gap-x-16 gap-y-8 py-section md:grid-cols-2"
+                className="group/item relative grid items-start gap-x-16 gap-y-8 py-section md:grid-cols-2"
               >
                 <div>
                   <h2 className="text-h2" {...editable(`stories/${story.id}`, 'title')}>
                     {story.title}
                   </h2>
-                  {story.place && (
+                  {(story.place || editing) && (
                     <p className="mt-3 text-muted" {...editable(`stories/${story.id}`, 'place')}>
                       {story.place}
                     </p>
                   )}
-                  {story.photo && (
-                    <Picture
-                      media={story.photo}
-                      sizes="(max-width: 768px) 100vw, 610px"
-                      aspect="3/2"
-                      className="mt-7 rounded-photo"
-                    />
+                  {(story.photo || editing) && (
+                    <PhotoEditor
+                      on={editing}
+                      target={`stories/${story.id}:photo`}
+                      hint="Nije obavezna. Najbolje vodoravna."
+                      isEmpty={!story.photo}
+                      className="mt-7"
+                    >
+                      <Picture
+                        media={story.photo}
+                        sizes="(max-width: 768px) 100vw, 610px"
+                        aspect="3/2"
+                        className="rounded-photo"
+                      />
+                    </PhotoEditor>
                   )}
                 </div>
                 <div className="grid max-w-prose gap-6">
                   {parts.map(
                     ([field, label, value]) =>
-                      value && (
+                      (value || editing) && (
                         <div key={field}>
                           <h3 className="text-h3" {...editable('stories-page', `${field}Label`)}>
                             {label}
@@ -132,9 +146,22 @@ export default async function StoriesPage({ params }: Props) {
                     </p>
                   )}
                 </div>
+                {editing && (
+                  <ItemTools
+                    doc={`stories/${story.id}`}
+                    name={story.title ?? ''}
+                    isFirst={i === 0}
+                    isLast={i === stories.length - 1}
+                  />
+                )}
               </article>
             )
           })}
+          {editing && (
+            <div className="py-8">
+              <AddItem to="stories">Dodaj priču</AddItem>
+            </div>
+          )}
         </div>
       </div>
 

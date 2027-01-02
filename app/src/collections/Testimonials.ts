@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated, authenticatedOrPublished } from '@/access'
 import { autosavedDrafts } from '@/fields/drafts'
+import { removedField } from '@/fields/removed'
 import { longText, text } from '@/fields/text'
 import { livePreview } from '@/lib/preview'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/lib/revalidate'
@@ -32,6 +33,7 @@ export const Testimonials: CollectionConfig = {
     }),
     text('author', 'Tko je to rekao', { help: 'Ime, ili opis poput „vlasnica kuće”.' }),
     text('detail', 'Posao i mjesto', { optional: true, placeholder: 'Parcelacija, Vrbovec' }),
+    removedField,
   ],
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
 }

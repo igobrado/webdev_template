@@ -189,6 +189,7 @@ export interface Service {
    * Popuni se sama pri prvoj objavi. Poslije je ne mijenjajte jer Google pamti adresu.
    */
   slug?: string | null;
+  removed?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -209,6 +210,7 @@ export interface Subject {
   word?: string | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -226,6 +228,7 @@ export interface Testimonial {
    */
   author?: string | null;
   detail?: string | null;
+  removed?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -253,6 +256,7 @@ export interface Story {
    * Ispod priče se pojavi poveznica na tu rečenicu i odgovor.
    */
   service?: (number | null) | Service;
+  removed?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -567,6 +571,7 @@ export interface ServicesSelect<T extends boolean = true> {
   pageTitle?: T;
   more?: T;
   slug?: T;
+  removed?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -581,6 +586,7 @@ export interface SubjectsSelect<T extends boolean = true> {
   word?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -591,6 +597,7 @@ export interface TestimonialsSelect<T extends boolean = true> {
   quote?: T;
   author?: T;
   detail?: T;
+  removed?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -608,6 +615,7 @@ export interface StoriesSelect<T extends boolean = true> {
   result?: T;
   photo?: T;
   service?: T;
+  removed?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

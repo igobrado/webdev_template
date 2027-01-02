@@ -30,7 +30,7 @@ export async function notifyOwner(payload: Payload, inquiry: Inquiry): Promise<v
         ...(inquiry.place ? [`Mjesto ili čestica: ${inquiry.place}`] : []),
         ...(inquiry.message ? ['', inquiry.message] : []),
         '',
-        `U adminu: ${absoluteUrl(`/admin/collections/inquiries/${inquiry.id}`)}`,
+        `U adminu: ${absoluteUrl(`/admin/collections/inquiries?upit=${inquiry.id}`)}`,
       ].join('\n'),
     })
   } catch (err) {

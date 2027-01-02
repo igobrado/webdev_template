@@ -1,23 +1,16 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
-// redom, ne usporedno: istodobne prijave istog korisnika jedna drugoj ponište sesiju
+// redom, ne usporedno: istodobne prijave istog korisnika jedna drugoj ponište sesiju; write.spec.ts zato radi kao urednik
 test.describe.configure({ mode: 'default' })
 
-const login = async (request: APIRequestContext, role: 'ADMIN' | 'EDITOR') => {
+const login = async (request: APIRequestContext) => {
   const res = await request.post('/api/users/login', {
-    data: { email: process.env[`${role}_EMAIL`], password: process.env[`${role}_PASSWORD`] },
+    data: { email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD },
   })
   expect(res.ok()).toBe(true)
   return { Authorization: `JWT ${(await res.json()).token}` }
 }
-
-test('upiti i korisnici nisu dostupni javnosti ni uredniku', async ({ request }) => {
-  const editor = await login(request, 'EDITOR')
-  expect((await request.get('/api/inquiries', { headers: editor })).status()).toBe(403)
-  const users = await (await request.get('/api/users', { headers: editor })).json()
-  expect(users.docs.map((u: { email: string }) => u.email)).toEqual([process.env.EDITOR_EMAIL])
-})
 
 test('javnost ne vidi upite, korisnike ni primatelja upita', async ({ request }) => {
   expect((await request.get('/api/inquiries')).status()).toBe(403)
@@ -28,7 +21,7 @@ test('javnost ne vidi upite, korisnike ni primatelja upita', async ({ request })
 })
 
 test('izmjena u adminu odmah je vidljiva na stranici', async ({ page, request }) => {
-  const headers = await login(request, 'ADMIN')
+  const headers = await login(request)
   const title = `Proba ${Date.now()}`
   const created = await request.post('/api/pages?locale=hr', {
     headers,
@@ -50,27 +43,112 @@ test('izmjena u adminu odmah je vidljiva na stranici', async ({ page, request })
   }
 })
 
-const openAdmin = async (page: Page, role: 'ADMIN' | 'EDITOR' = 'ADMIN') => {
+const openAdmin = async (page: Page) => {
   await page.goto('/admin/login')
-  await page.locator('#field-email').fill(process.env[`${role}_EMAIL`]!)
-  await page.locator('#field-password').fill(process.env[`${role}_PASSWORD`]!)
+  await page.locator('#field-email').fill(process.env.ADMIN_EMAIL!)
+  await page.locator('#field-password').fill(process.env.ADMIN_PASSWORD!)
   await page.locator('button[type=submit]').click()
-  await expect(page).toHaveURL(/\/admin\/?$/)
-  await expect(page.getByRole('heading', { name: 'Što želite promijeniti?' })).toBeVisible()
+  await expect(page).toHaveURL('/admin/uredi')
+  await expect(page.getByRole('link', { name: 'Stranica', exact: true })).toBeVisible()
 }
 
-test('početna ploča vodi do svih tekstova i javlja što nedostaje', async ({ page }) => {
+test('postavke imaju podatke koji se ne vide na stranici i vode do obrazaca', async ({ page }) => {
   await openAdmin(page)
-  await expect(page.getByRole('heading', { name: 'Još treba upisati' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Upiti' }).first()).toBeVisible()
-  await page.locator('.gi-card', { hasText: 'Pitanja i odgovori' }).click()
+  const read = async () =>
+    (await (await page.request.get('/api/globals/site-settings?draft=true')).json()).phone ?? null
+  const before = await read()
+  const phone = `+385 91 ${String(Date.now()).slice(-7)}`
+  await page.getByRole('link', { name: 'Postavke' }).click()
+  try {
+    await page.getByLabel('Telefon').fill(phone)
+    await expect.poll(read).toBe(phone)
+    const { phone: live } = await (await page.request.get('/api/globals/site-settings')).json()
+    expect(live ?? null).not.toBe(phone)
+    await page.getByRole('button', { name: 'Vrati', exact: true }).click()
+    await expect.poll(read).toBe(before)
+  } finally {
+    await page.request.post('/api/globals/site-settings?draft=true', {
+      data: { phone: before, _status: 'draft' },
+    })
+  }
+  await page.getByRole('button', { name: /^Korisnici/ }).click()
+  await expect(page.getByRole('link', { name: /\(vi\)/ })).toBeVisible()
+  await page.getByRole('button', { name: /^Svi obrasci/ }).click()
+  await page.getByRole('link', { name: /^Pitanja i odgovori/ }).click()
   await expect(page.getByRole('link', { name: /Pokazivanje međe/ })).toBeVisible()
 })
 
-test('urednik ne vidi upite', async ({ page }) => {
-  await openAdmin(page, 'EDITOR')
-  await expect(page.getByRole('link', { name: 'Upiti' })).toHaveCount(0)
-  await expect(page.getByRole('heading', { name: 'Novi upiti' })).toHaveCount(0)
+test('upiti se čitaju i označavaju odgovorenima', async ({ page }) => {
+  await openAdmin(page)
+  const stamp = Date.now()
+  const ids: number[] = []
+  for (const contact of ['ana@example.com', '091 234 5678']) {
+    const response = await page.request.post('/api/inquiries', {
+      data: { contact, sentence: `Upit ${stamp} ${contact}`, place: 'Petrinja' },
+    })
+    ids.push((await response.json()).doc.id)
+  }
+  const status = async () =>
+    (await (await page.request.get(`/api/inquiries/${ids[0]}`)).json()).status
+  try {
+    await page.getByRole('link', { name: /^Upiti/ }).click()
+    const list = page.getByRole('navigation', { name: 'Popis upita' })
+    await list.getByRole('link', { name: `Upit ${stamp} 091` }).click()
+    await expect(page.getByRole('link', { name: 'Nazovi' })).toHaveAttribute('href', /^tel:/)
+    const mail = list.getByRole('link', { name: `Upit ${stamp} ana` })
+    await expect(mail).toContainText('Novo')
+    await mail.click()
+    await expect(page.getByRole('link', { name: 'Odgovori e-mailom' })).toHaveAttribute(
+      'href',
+      'mailto:ana@example.com',
+    )
+    await page.getByRole('button', { name: 'Označi odgovorenim' }).click()
+    await expect(mail).not.toContainText('Novo')
+    expect(await status()).toBe('answered')
+    await page.getByRole('button', { name: 'Vrati među nove' }).click()
+    await expect.poll(status).toBe('new')
+
+    page.once('dialog', (dialog) => dialog.accept())
+    await page.getByRole('button', { name: 'Obriši' }).click()
+    await expect(mail).toHaveCount(0)
+  } finally {
+    for (const id of ids) await page.request.delete(`/api/inquiries/${id}`)
+  }
+})
+
+test('stranica bez prijevoda radi i na engleskoj adresi', async ({ request }) => {
+  const headers = await login(request)
+  const { doc } = await (
+    await request.post('/api/pages?locale=hr', {
+      headers,
+      data: { title: `Bez prijevoda ${Date.now()}`, _status: 'published' },
+    })
+  ).json()
+  try {
+    expect((await request.get(`/en/${doc.slug}`)).status()).toBe(200)
+  } finally {
+    await request.delete(`/api/pages/${doc.id}`, { headers })
+  }
+})
+
+test('ekrani admina su pristupačni i stanu na mobitel', async ({ page }) => {
+  await openAdmin(page)
+  const ready = page.frameLocator('iframe').locator('[contenteditable]').first()
+  for (const path of ['uredi?dio=postavke', 'collections/inquiries', 'uredi']) {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto(`/admin/${path}`)
+    if (path === 'uredi') await expect(ready).toBeVisible()
+    await expect(page.locator('.gi-app, .gi-inbox')).toBeVisible()
+    // okvir je sama stranica i ima svoj test
+    const { violations } = await new AxeBuilder({ page })
+      .include('.gi-bar')
+      .include('.gi-app, .gi-inbox')
+      .exclude('iframe')
+      .analyze()
+    expect(violations.map(({ id, nodes }) => [id, nodes[0].html])).toEqual([])
+    await page.setViewportSize({ width: 360, height: 700 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+  }
 })
 
 test('skica se vidi u pregledu uživo, a na stranici tek nakon objave', async ({
@@ -108,7 +186,7 @@ test('skica se vidi u pregledu uživo, a na stranici tek nakon objave', async ({
 })
 
 test('javnost ne može pročitati skicu kroz API', async ({ request, playwright, baseURL }) => {
-  const headers = await login(request, 'ADMIN')
+  const headers = await login(request)
   const { doc } = await (
     await request.post('/api/pages?locale=hr&draft=true', {
       headers,

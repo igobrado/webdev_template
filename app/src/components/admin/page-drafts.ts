@@ -1,50 +1,35 @@
-import { defaultLocale, type Locale } from '@/i18n/config'
+import { defaultLocale } from '@/i18n/config'
+import {
+  COLLECTIONS,
+  GLOBALS,
+  type Change,
+  type CollectionName,
+  type Content,
+  type Doc,
+} from './content'
 
-/** Izmjena jednog polja; `doc` je `home` ili `services/3`, kao u lib/edit.ts. */
-export type Change = { locale: Locale; doc: string; path: string; value: string }
-
-/** Dokument koji čeka objavu. */
-export type Waiting = {
-  doc: string
-  label: string
-  /** mijenjan sada, na ovom ekranu */
-  isMine: boolean
-  /** nikad objavljen, pa ga posjetitelji još ne vide */
-  isNew: boolean
-  updatedAt?: string
-}
-
-const GLOBALS: Record<string, string> = {
-  home: 'Početna stranica',
-  interface: 'Izbornik i poruke',
-  'site-settings': 'Podaci o firmi',
-  'stories-page': 'Naslovi na pričama',
-}
-const COLLECTIONS: Record<string, { label: string; title: string }> = {
-  services: { label: 'Odgovor', title: 'title' },
-  testimonials: { label: 'Iskustvo', title: 'author' },
-  stories: { label: 'Priča', title: 'title' },
-}
-
-/** „Što posjetitelj ima” nema skicu: spremljeno je odmah javno, pa čeka gumb Objavi. */
-export const hasDraft = (doc: string): boolean => !doc.startsWith('subjects/')
+// REST pozivi ekrana za uređivanje. Sve se sprema kao skica; javno postaje tek kroz `publish`.
 
 type ApiErrors = {
   errors?: { message?: string; data?: { errors?: { label?: string; message?: string }[] } }[]
 }
+type Options = { method?: 'POST' | 'PATCH' | 'DELETE'; body?: object }
 
-async function api<T>(path: string, query: Record<string, string>, body?: object): Promise<T> {
+export async function api<T>(
+  path: string,
+  query: Record<string, string>,
+  { method, body }: Options = {},
+): Promise<T> {
   // bez `fallback-locale=none` prazan bi se engleski popunio hrvatskim i tako spremio
   const params = new URLSearchParams({ depth: '0', 'fallback-locale': 'none', ...query })
+  const json = body && !(body instanceof FormData) ? JSON.stringify(body) : undefined
   const response = await fetch(`/api/${path}?${params}`, {
     credentials: 'include',
-    ...(body && {
-      method: path.startsWith('globals/') ? 'POST' : 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      // zadnja izmjena stigne i ako se stranica upravo zatvara
-      keepalive: true,
-    }),
+    method,
+    ...(json && { headers: { 'Content-Type': 'application/json' } }),
+    body: json ?? (body as FormData | undefined),
+    // zadnja izmjena stigne i ako se stranica upravo zatvara; preglednik to dopušta do 64 kB
+    keepalive: Boolean(json && json.length < 60_000),
   })
   if (response.ok) return response.json()
   if (response.status === 401 || response.status === 403) {
@@ -58,6 +43,35 @@ async function api<T>(path: string, query: Record<string, string>, body?: object
 }
 
 const urlOf = (doc: string): string => (doc.includes('/') ? doc : `globals/${doc}`)
+const methodOf = (doc: string) => (doc.includes('/') ? 'PATCH' : 'POST')
+
+/** Sve što se na stranici može mijenjati, objavljeno i skica, na svim jezicima. */
+export async function loadContent(): Promise<Content> {
+  const content: Content = { live: {}, draft: {} }
+  await Promise.all([
+    ...GLOBALS.map(async (slug) => {
+      const [live, draft] = await Promise.all(
+        ['false', 'true'].map((value) =>
+          api<Doc>(`globals/${slug}`, { locale: 'all', draft: value }),
+        ),
+      )
+      if (live._status === 'published') content.live[slug] = live
+      content.draft[slug] = draft
+    }),
+    ...COLLECTIONS.map(async (slug) => {
+      const [live, draft] = await Promise.all(
+        ['false', 'true'].map((value) =>
+          api<{ docs: Doc[] }>(slug, { locale: 'all', limit: '0', draft: value }),
+        ),
+      )
+      for (const doc of live.docs)
+        if (doc._status === 'published') content.live[`${slug}/${doc.id}`] = doc
+      // verzija obrisanog dokumenta ostane bez `id`
+      for (const doc of draft.docs) if (doc.id) content.draft[`${slug}/${doc.id}`] = doc
+    }),
+  ])
+  return content
+}
 
 /** `hero.intro` → `{ hero: { intro } }`; ostala polja u grupi ostaju kakva jesu. */
 function toBody(changes: Change[]): Record<string, unknown> {
@@ -65,58 +79,89 @@ function toBody(changes: Change[]): Record<string, unknown> {
   for (const { path, value } of changes) {
     const keys = path.split('.')
     const last = keys.pop()!
-    let at = body
-    for (const key of keys) at = (at[key] ??= {}) as Record<string, unknown>
-    at[last] = value
+    let parent = body
+    for (const key of keys) parent = (parent[key] ??= {}) as Record<string, unknown>
+    parent[last] = value
   }
   return body
 }
 
-/** Sprema izmjene jednog dokumenta na jednom jeziku: kao skicu, ili izravno ako je dokument nema. */
+/** Sprema izmjene jednog dokumenta na jednom jeziku kao skicu. */
 export const saveChanges = (changes: Change[]): Promise<unknown> => {
   const [{ doc, locale }] = changes
-  return hasDraft(doc)
-    ? api(
-        urlOf(doc),
-        { locale, draft: 'true', autosave: 'true' },
-        { ...toBody(changes), _status: 'draft' },
-      )
-    : api(urlOf(doc), { locale }, toBody(changes))
+  return api(
+    urlOf(doc),
+    { locale, draft: 'true', autosave: 'true' },
+    { method: methodOf(doc), body: { ...toBody(changes), _status: 'draft' } },
+  )
+}
+
+/** Nova stavka kao skica; vraća je na svim jezicima, kao `loadContent`. */
+export async function createDraft(collection: CollectionName, data: object): Promise<Doc> {
+  const { doc } = await api<{ doc: Doc }>(
+    collection,
+    { locale: defaultLocale, draft: 'true' },
+    { method: 'POST', body: { ...data, _status: 'draft' } },
+  )
+  return api<Doc>(`${collection}/${doc.id}`, { locale: 'all', draft: 'true' })
 }
 
 /** Objavljuje zadnju skicu na svim jezicima; obavezna polja provjeravaju se na hrvatskom. */
 export const publish = (doc: string): Promise<unknown> =>
-  api(urlOf(doc), { locale: defaultLocale }, { _status: 'published' })
-
-type Doc = { id: number; _status?: string; updatedAt?: string } & Record<string, unknown>
-
-/** Sve što ima neobjavljenu skicu; prvo ono mijenjano na ovom ekranu. */
-export async function findWaiting(mine: Set<string>): Promise<Waiting[]> {
-  const globals = Object.entries(GLOBALS).map(async ([slug, label]): Promise<Waiting[]> => {
-    const latest = await api<Doc>(`globals/${slug}`, { draft: 'true', locale: defaultLocale })
-    if (latest._status !== 'draft') return []
-    const { updatedAt } = latest
-    return [{ doc: slug, label, isMine: mine.has(slug), isNew: false, updatedAt }]
-  })
-  const collections = Object.entries(COLLECTIONS).map(
-    async ([slug, { label, title }]): Promise<Waiting[]> => {
-      const query = { locale: defaultLocale, limit: '0' }
-      const [latest, current] = await Promise.all([
-        api<{ docs: Doc[] }>(slug, { ...query, draft: 'true' }),
-        api<{ docs: Doc[] }>(slug, query),
-      ])
-      const live = new Set(current.docs.filter((d) => d._status === 'published').map((d) => d.id))
-      return latest.docs
-        .filter((d) => d._status === 'draft')
-        .map((d) => ({
-          doc: `${slug}/${d.id}`,
-          label: `${label}: ${d[title] || 'bez naslova'}`,
-          isMine: mine.has(`${slug}/${d.id}`),
-          isNew: !live.has(d.id),
-          updatedAt: d.updatedAt,
-        }))
-    },
+  api(
+    urlOf(doc),
+    { locale: defaultLocale },
+    { method: methodOf(doc), body: { _status: 'published' } },
   )
-  const all = (await Promise.all([...globals, ...collections])).flat()
-  return all.sort((a, b) => Number(b.isMine) - Number(a.isMine))
+
+export const erase = (doc: string): Promise<unknown> => api(urlOf(doc), {}, { method: 'DELETE' })
+
+export type Photo = {
+  id: number
+  alt?: string | null
+  url?: string | null
+  filename?: string | null
+  sizes?: { thumb?: { url?: string | null } }
+}
+
+export const loadPhotos = async (): Promise<Photo[]> =>
+  (await api<{ docs: Photo[] }>('media', { limit: '24', sort: '-createdAt' })).docs
+
+export async function uploadPhoto(file: File, alt: string): Promise<Photo> {
+  const body = new FormData()
+  body.append('file', file)
+  body.append('_payload', JSON.stringify({ alt }))
+  return (await api<{ doc: Photo }>('media', { locale: defaultLocale }, { method: 'POST', body }))
+    .doc
+}
+
+type Version = { parent?: number | { id: number }; createdAt: string; version: Doc }
+
+export type PastVersion = { doc: string; at: number; content: Doc }
+
+/** Objavljene verzije svih dokumenata, od najnovije. Payload ih čuva ograničen broj po dokumentu. */
+export async function loadPublished(): Promise<PastVersion[]> {
+  const query = {
+    locale: 'all',
+    limit: '200',
+    sort: '-createdAt',
+    'where[version._status][equals]': 'published',
+  }
+  const all = await Promise.all([
+    ...GLOBALS.map(async (slug) =>
+      (await api<{ docs: Version[] }>(`globals/${slug}/versions`, query)).docs.map((v) => ({
+        doc: slug as string,
+        at: Date.parse(v.createdAt),
+        content: v.version,
+      })),
+    ),
+    ...COLLECTIONS.map(async (slug) =>
+      (await api<{ docs: Version[] }>(`${slug}/versions`, query)).docs.map((v) => ({
+        doc: `${slug}/${typeof v.parent === 'object' ? v.parent?.id : v.parent}`,
+        at: Date.parse(v.createdAt),
+        content: v.version,
+      })),
+    ),
+  ])
+  return all.flat().sort((a, b) => b.at - a.at)
 }
