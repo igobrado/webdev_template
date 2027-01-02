@@ -1,6 +1,7 @@
 // Početni tekstovi stranice (HR + EN). Upisuju se samo u praznu bazu; dalje ih vlasnik uređuje u adminu.
 // Podaci u uglatim zagradama nisu poznati; admin ih na početnoj ploči ispisuje kao "treba upisati".
 import type { Locale } from '@/i18n/config'
+import type { DrawingKey } from '@/lib/drawings'
 
 type Both<T> = Record<Locale, T>
 
@@ -33,6 +34,7 @@ export const home = {
       start: 'Imam',
       subjectLabel: 'Što imate?',
       situationLabel: 'U čemu je stvar?',
+      drawingNote: 'Skica je primjer, brojevi su izmišljeni',
     },
     answer: {
       lead: 'Treba vam',
@@ -59,7 +61,7 @@ export const home = {
     },
     testimonials: { heading: 'A poslije kažu ovako' },
     inquiry: {
-      headingBefore: 'Opišite nam što imate.',
+      headingBefore: 'Opišite nam što imate',
       noteBefore: 'Dovoljne su dvije rečenice.',
       linkBefore: 'Ili složite rečenicu na vrhu stranice.',
       messageLabelBefore: 'Što imate i što želite riješiti?',
@@ -84,6 +86,7 @@ export const home = {
       start: 'I have',
       subjectLabel: 'What do you have?',
       situationLabel: 'What is it about?',
+      drawingNote: 'The sketch is an example, the numbers are made up',
     },
     answer: {
       lead: 'You need a',
@@ -110,7 +113,7 @@ export const home = {
     },
     testimonials: { heading: 'And this is what they say afterwards' },
     inquiry: {
-      headingBefore: 'Tell us what you have.',
+      headingBefore: 'Tell us what you have',
       noteBefore: 'Two sentences are enough.',
       linkBefore: 'Or build a sentence at the top of the page.',
       messageLabelBefore: 'What do you have and what would you like to solve?',
@@ -224,9 +227,15 @@ export const subjects: { key: string; text: Both<{ label: string; word: string }
   },
 ]
 
-export const services: { subject: string; pageTitle: Both<string>; text: Both<AnswerText> }[] = [
+export const services: {
+  subject: string
+  drawing: DrawingKey
+  pageTitle: Both<string>
+  text: Both<AnswerText>
+}[] = [
   {
     subject: 'land',
+    drawing: 'subdivision',
     pageTitle: { hr: 'Parcelacija zemljišta', en: 'Land parcel subdivision' },
     text: {
       hr: answer(
@@ -251,6 +260,7 @@ export const services: { subject: string; pageTitle: Both<string>; text: Both<An
   },
   {
     subject: 'land',
+    drawing: 'boundary',
     pageTitle: { hr: 'Pokazivanje i označavanje međe', en: 'Boundary marking' },
     text: {
       hr: answer(
@@ -275,6 +285,7 @@ export const services: { subject: string; pageTitle: Both<string>; text: Both<An
   },
   {
     subject: 'land',
+    drawing: 'areas',
     pageTitle: {
       hr: 'Usklađenje katastra i zemljišne knjige',
       en: 'Cadastre and land registry alignment',
@@ -302,6 +313,7 @@ export const services: { subject: string; pageTitle: Both<string>; text: Both<An
   },
   {
     subject: 'house',
+    drawing: 'unregistered',
     pageTitle: { hr: 'Upis kuće u katastar', en: 'Registering a house in the cadastre' },
     text: {
       hr: answer(
@@ -326,6 +338,7 @@ export const services: { subject: string; pageTitle: Both<string>; text: Both<An
   },
   {
     subject: 'house',
+    drawing: 'extension',
     pageTitle: { hr: 'Upis dogradnje u katastar', en: 'Registering a house extension' },
     text: {
       hr: answer(
@@ -350,6 +363,7 @@ export const services: { subject: string; pageTitle: Both<string>; text: Both<An
   },
   {
     subject: 'house',
+    drawing: 'sale',
     pageTitle: { hr: 'Provjera nekretnine prije prodaje', en: 'Property check before a sale' },
     text: {
       hr: answer(
@@ -374,6 +388,7 @@ export const services: { subject: string; pageTitle: Both<string>; text: Both<An
   },
   {
     subject: 'building',
+    drawing: 'flats',
     pageTitle: { hr: 'Etažiranje zgrade', en: 'Dividing a building into flats' },
     text: {
       hr: answer(
@@ -398,6 +413,7 @@ export const services: { subject: string; pageTitle: Both<string>; text: Both<An
   },
   {
     subject: 'building',
+    drawing: 'floorplan',
     pageTitle: { hr: 'Snimka postojećeg stanja zgrade', en: 'Survey of an existing building' },
     text: {
       hr: answer(
@@ -422,6 +438,7 @@ export const services: { subject: string; pageTitle: Both<string>; text: Both<An
   },
   {
     subject: 'project',
+    drawing: 'topography',
     pageTitle: { hr: 'Geodetska podloga za projektiranje', en: 'Topographic survey for design' },
     text: {
       hr: answer(
@@ -446,6 +463,7 @@ export const services: { subject: string; pageTitle: Both<string>; text: Both<An
   },
   {
     subject: 'project',
+    drawing: 'setout',
     pageTitle: { hr: 'Iskolčenje građevine', en: 'Building set-out' },
     text: {
       hr: answer(
@@ -470,6 +488,7 @@ export const services: { subject: string; pageTitle: Both<string>; text: Both<An
   },
   {
     subject: 'project',
+    drawing: 'utilities',
     pageTitle: { hr: 'Snimanje vodova', en: 'Utility survey' },
     text: {
       hr: answer(
@@ -494,6 +513,7 @@ export const services: { subject: string; pageTitle: Both<string>; text: Both<An
   },
   {
     subject: 'project',
+    drawing: 'asbuilt',
     pageTitle: { hr: 'Geodetska snimka izvedenog stanja', en: 'As-built survey' },
     text: {
       hr: answer(

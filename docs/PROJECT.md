@@ -24,7 +24,7 @@
 ## Sadržaj i brend
 - **Logo, boje, font:** logo je precrtan iz slike u `design/`; boje i font su u [DESIGN.md](DESIGN.md)
 - **Tekstovi i fotografije:** početni tekstovi su naši prijedlozi (`app/src/seed/texts.ts`); fotografiju i podatke dostavlja vlasnik
-- **Reference:** prijedlog 1 u `design/za-klijenta/`
+- **Reference:** prijedlog C u `design/mockups/`, nastao iz prijedloga 1 u `design/za-klijenta/`
 
 ## Ograničenja
 - **Domena i server:** geoinfinity.hr; VPS, vidi [OPERATIONS.md](OPERATIONS.md)
@@ -35,5 +35,5 @@
 - Tko je ovlašteni inženjer i broj ovlaštenja; koja mjesta firma pokriva; pristup Google profilu
 - Stvarna iskustva klijenata (uz pristanak) i priče; u adminu su samo predlošci
 - Podaci u uglatim zagradama; popis je na početnoj ploči admina
-- Jesu li opisi usluga stručno točni (treba potvrditi ovlašteni geodet)
+- Jesu li opisi usluga i skice stručno točni (treba potvrditi ovlašteni geodet)
 - Nudi li se legalizacija i postoji li izvorni vektorski logo

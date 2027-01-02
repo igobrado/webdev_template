@@ -18,10 +18,10 @@ import { LanguageSwitch } from './LanguageSwitch'
 import { PreviewRefresh } from './PreviewRefresh'
 import { PreviewTarget } from './PreviewTarget'
 
-const navLink = 'py-2.5 underline-offset-4 hover:underline'
+const navLink = 'py-2 underline-offset-4 hover:underline'
 const footerLink = 'py-1 underline underline-offset-4'
 const barLink =
-  'flex min-h-13 flex-1 items-center justify-center rounded-pill px-3 font-semibold ring-3 ring-page'
+  'flex min-h-13 flex-1 items-center justify-center rounded-control px-3 font-semibold ring-3 ring-page'
 
 /** Cijeli dokument oko sadržaja: <html>, zaglavlje i podnožje. Koriste ga layout i global-not-found. */
 export async function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
@@ -55,15 +55,15 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
         )}
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:px-4 focus:py-3 focus:text-on-ink"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-accent focus:px-4 focus:py-3 focus:text-ink"
         >
           {nav?.skip}
         </a>
-        <header className="wrap flex flex-wrap items-center gap-x-7 gap-y-2 py-5.5">
+        <header className="wrap flex flex-wrap items-center gap-x-7 gap-y-2 py-6">
           <Link href={href(locale, 'home')} className="mr-auto block py-1">
             {/* eslint-disable-next-line @next/next/no-img-element -- vektorski logo, nema što optimizirati */}
             <img
-              src="/logo.svg"
+              src="/logo-svijetli.svg"
               alt={settings.siteName ?? ''}
               width={1071}
               height={194}
@@ -72,7 +72,7 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
           </Link>
           <nav
             aria-label={dict.nav}
-            className="flex flex-wrap gap-x-6.5 font-medium max-md:order-last max-md:basis-full"
+            className="flex flex-wrap gap-x-6 font-medium max-md:order-last max-md:basis-full"
           >
             <a href={homeSection(locale, 'usluge')} className={navLink}>
               {nav?.services}
@@ -93,7 +93,7 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
           {settings.phone && (
             <a
               href={telHref(settings.phone)}
-              className="inline-flex min-h-11.5 items-center rounded-pill bg-ink px-5 font-semibold text-on-ink transition-colors hover:bg-surface hover:text-ink"
+              className="inline-flex min-h-12 items-center rounded-control bg-accent px-5 font-semibold text-ink transition-colors hover:bg-accent-hover"
             >
               {nav?.call}
             </a>
@@ -124,13 +124,13 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
           className="sticky bottom-0 z-10 flex gap-2 px-3 py-2.5 md:hidden"
         >
           {settings.phone && (
-            <a href={telHref(settings.phone)} className={`${barLink} bg-ink text-on-ink`}>
+            <a href={telHref(settings.phone)} className={`${barLink} bg-accent text-ink`}>
               {nav?.call}
             </a>
           )}
           <a
             href={homeSection(locale, 'upit')}
-            className={`${barLink} ${settings.phone ? 'bg-surface text-ink' : 'bg-ink text-on-ink'}`}
+            className={`${barLink} ${settings.phone ? 'bg-surface text-ink' : 'bg-accent text-ink'}`}
           >
             {nav?.write}
           </a>

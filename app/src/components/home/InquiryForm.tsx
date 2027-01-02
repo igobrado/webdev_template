@@ -37,7 +37,7 @@ export function InquiryForm({ locale, texts, phone, startedAt, action }: Props) 
   }, [state])
 
   return (
-    <section id="upit" className="wrap grid gap-x-18 gap-y-10 py-section md:grid-cols-2">
+    <section id="upit" className="wrap grid gap-x-14 gap-y-10 py-section md:grid-cols-2">
       <div>
         <h2 className="text-h2">{picked ? sentenceText(current) : texts.headingBefore}</h2>
         <p className="mt-5 max-w-[28em] text-lead">
@@ -62,13 +62,13 @@ export function InquiryForm({ locale, texts, phone, startedAt, action }: Props) 
           ref={successRef}
           tabIndex={-1}
           role="status"
-          className="grid content-start gap-3 rounded-panel bg-surface p-[clamp(24px,3vw,40px)]"
+          className="grid content-start gap-3 rounded-photo bg-surface text-ink p-[clamp(24px,3vw,40px)]"
         >
           <h3 className="text-h3">{texts.successTitle}</h3>
           <p>{texts.successText}</p>
         </div>
       ) : (
-        <form ref={formRef} action={formAction} noValidate className="grid gap-4.5">
+        <form ref={formRef} action={formAction} noValidate className="grid gap-5">
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="startedAt" value={startedAt} />
           <input type="hidden" name="sentence" value={picked ? current.key : ''} />

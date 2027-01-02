@@ -48,9 +48,13 @@ export const Home: GlobalConfig = {
               text('subjectLabel', 'Pitanje iznad prvih gumba', { half: true }),
               text('situationLabel', 'Pitanje iznad drugih gumba', { half: true }),
             ),
+            text('drawingNote', 'Napomena ispod skice', {
+              optional: true,
+              help: 'Da nitko ne pomisli da je na skici stvarna čestica.',
+            }),
           ],
         ),
-        section('answer', 'Odgovor', 'Crna ploča ispod rečenice.', [
+        section('answer', 'Odgovor', 'Istaknuti pojas ispod rečenice.', [
           {
             name: 'answerList',
             type: 'ui',
@@ -60,7 +64,7 @@ export const Home: GlobalConfig = {
             type: 'collapsible',
             label: 'Naslovi i gumb, zajednički svim odgovorima',
             fields: [
-              text('lead', 'Početak naslova', { help: 'Žuti dio ispred naziva usluge.' }),
+              text('lead', 'Početak naslova', { help: 'Riječi ispred naziva usluge.' }),
               text('prepareLabel', 'Naslov prvog koraka'),
               text('workLabel', 'Naslov drugog koraka'),
               text('doneLabel', 'Naslov trećeg koraka'),
@@ -77,7 +81,7 @@ export const Home: GlobalConfig = {
         section(
           'services',
           'Popis usluga',
-          'Bijeli dio s popisom. Stavke dolaze iz Pitanja i odgovora.',
+          'Svijetli dio s popisom. Stavke dolaze iz Pitanja i odgovora.',
           [text('heading', 'Naslov')],
         ),
         section('person', 'Tko dolazi', 'Ovdje se predstavljate posjetitelju.', [

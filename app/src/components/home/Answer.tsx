@@ -5,7 +5,7 @@ import type { Home } from '@/payload-types'
 import { ButtonLink } from '../Button'
 import { useSentence } from './SentenceContext'
 
-/** Crna ploča: što posjetitelju treba i kako to ide. */
+/** Istaknuti pojas: što posjetitelju treba i kako to ide. */
 export function Answer({ texts }: { texts: Home['answer'] }) {
   const { current } = useSentence()
   const steps = [
@@ -15,42 +15,38 @@ export function Answer({ texts }: { texts: Home['answer'] }) {
   ]
 
   return (
-    <section
-      aria-live="polite"
-      className="mx-auto w-full max-w-[1360px] px-[clamp(8px,1.4vw,20px)] pb-[clamp(8px,1.4vw,20px)]"
-    >
-      <div className="rounded-panel bg-ink px-[clamp(20px,2.8vw,40px)] py-[clamp(28px,3.6vw,52px)] text-on-ink">
-        <div
-          key={current.key}
-          // po ovome pregled u adminu zna koji se odgovor uređuje
-          data-answer={current.key}
-          className="grid animate-answer gap-x-18 gap-y-9 md:grid-cols-2"
-        >
-          <div className="flex flex-col items-start justify-between gap-7">
-            <div>
-              <h2 className="text-h2">
-                <span className="text-page">{texts?.lead}</span>{' '}
-                <span data-field="title">{lowerFirst(current.title)}</span>
-              </h2>
-              <p data-field="explain" className="mt-4.5 max-w-[32em] text-lead">
-                {current.explain}
-              </p>
-            </div>
-            <ButtonLink href="#upit" tone="page">
-              {texts?.cta}
-            </ButtonLink>
+    <section aria-live="polite" className="bg-accent text-ink">
+      <div
+        key={current.key}
+        // po ovome pregled u adminu zna koji se odgovor uređuje
+        data-answer={current.key}
+        className="wrap grid animate-answer gap-x-14 gap-y-10 py-10 md:grid-cols-2 md:py-14 lg:grid-cols-[7fr_5fr]"
+      >
+        <div className="flex flex-col items-start gap-8">
+          <div>
+            <h2 className="text-h2">
+              {texts?.lead} <span data-field="title">{lowerFirst(current.title)}</span>
+            </h2>
+            <p data-field="explain" className="mt-5 max-w-[32em] text-lead">
+              {current.explain}
+            </p>
           </div>
-          <dl className="grid content-start gap-6.5">
-            {steps.map(([field, label, text]) => (
-              <div key={field}>
-                <dt className="text-lead font-semibold text-page">{label}</dt>
-                <dd data-field={field} className="mt-1">
-                  {text}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <ButtonLink href="#upit" tone="ink">
+            {texts?.cta}
+          </ButtonLink>
         </div>
+        {/* koraci su vezani kao točke na planu */}
+        <dl className="grid content-start">
+          {steps.map(([field, label, text]) => (
+            <div
+              key={field}
+              className="relative pb-6 pl-9 before:absolute before:top-1.5 before:left-0 before:size-4.5 before:rounded-full before:border-[2.5px] before:border-ink not-last:after:absolute not-last:after:top-6 not-last:after:-bottom-1.5 not-last:after:left-2 not-last:after:w-0.5 not-last:after:bg-ink last:pb-0"
+            >
+              <dt className="text-lead font-semibold">{label}</dt>
+              <dd data-field={field}>{text}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   )

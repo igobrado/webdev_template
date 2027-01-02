@@ -5,6 +5,7 @@ import { answerFields, endingField } from '@/fields/answer'
 import { autosavedDrafts } from '@/fields/drafts'
 import { slugField } from '@/fields/slug'
 import { longText, text } from '@/fields/text'
+import { DEFAULT_DRAWING, DRAWINGS } from '@/lib/drawings'
 import { buttonFromEnding } from '@/lib/ending'
 import { livePreview } from '@/lib/preview'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/lib/revalidate'
@@ -82,6 +83,19 @@ export const Services: CollectionConfig = {
           defaultValue: ({ req }) => Number(req?.query?.pocetak) || undefined,
         },
       ],
+    },
+    {
+      name: 'drawing',
+      type: 'select',
+      label: 'Skica uz rečenicu',
+      required: true,
+      defaultValue: DEFAULT_DRAWING,
+      options: Object.entries(DRAWINGS).map(([value, label]) => ({ value, label })),
+      admin: {
+        isClearable: false,
+        description:
+          'Crtež čestice uz veliku rečenicu. Svjetlija ploha je ono na što se posao odnosi.',
+      },
     },
     { type: 'collapsible', label: '2. Stranica odgovara', fields: answerFields },
     {

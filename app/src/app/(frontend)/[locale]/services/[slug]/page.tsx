@@ -94,10 +94,10 @@ export default async function ServicePage(props: Props) {
         <p className="max-w-prose text-lead">{service.explain}</p>
       </section>
 
-      <div className="bg-surface">
+      <div className="bg-surface text-ink">
         <div className="wrap grid gap-x-16 gap-y-9 py-section md:grid-cols-2">
           <h2 className="text-h2">{service.title}</h2>
-          <div className="grid max-w-prose gap-6.5">
+          <div className="grid max-w-prose gap-6">
             {steps.map(([key, label, value]) => (
               <div key={key}>
                 <h3 className="text-h3">{label}</h3>

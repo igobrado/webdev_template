@@ -59,8 +59,8 @@ function show(element: HTMLElement, flash: boolean) {
   if (flash) {
     element.animate(
       [
-        { outline: '4px solid #1f47e6', outlineOffset: '6px' },
-        { outline: '4px solid #1f47e6', outlineOffset: '6px', offset: 0.7 },
+        { outline: '4px solid #f0359a', outlineOffset: '6px' },
+        { outline: '4px solid #f0359a', outlineOffset: '6px', offset: 0.7 },
         { outline: '4px solid transparent', outlineOffset: '6px' },
       ],
       1800,
@@ -131,7 +131,7 @@ export function PreviewTarget() {
         [data-answer] [data-field]:hover { outline: 2px dashed currentColor; outline-offset: 6px; }
       `}</style>
       {hidden && (
-        <div className="fixed inset-x-3 bottom-3 z-50 rounded-panel bg-surface p-5 text-note shadow-xl ring-3 ring-ink">
+        <div className="fixed inset-x-3 bottom-3 z-50 rounded-photo bg-surface p-5 text-ink text-note shadow-xl ring-3 ring-ink">
           <p className="text-muted">Ovaj tekst se vidi samo u posebnoj situaciji:</p>
           <p className="mt-1 text-lead font-semibold">{hidden}</p>
         </div>

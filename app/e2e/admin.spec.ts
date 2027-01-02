@@ -186,7 +186,7 @@ test('pregled prati polje koje se uređuje', async ({ page }) => {
   // samo fokus, bez izmjena: sadržaj ostaje kakav je bio
   await expect(async () => {
     await focus('Upit', 'inquiry__headingBefore')
-    await expect(frame.getByRole('heading', { name: 'Opišite nam što imate.' })).toBeInViewport({
+    await expect(frame.getByRole('heading', { name: 'Opišite nam što imate' })).toBeInViewport({
       timeout: 1500,
     })
   }).toPass()

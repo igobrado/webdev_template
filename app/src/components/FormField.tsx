@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 export const inputCls =
-  'min-h-14 w-full rounded-field border-[1.5px] border-field bg-surface px-4.5 py-3 text-body text-ink aria-[invalid=true]:border-2 aria-[invalid=true]:border-error'
+  'min-h-14 w-full rounded-control border-[1.5px] border-field bg-surface px-4 py-3 text-body text-ink aria-[invalid=true]:border-2 aria-[invalid=true]:border-error-line'
 
 /** ARIA atributi kontrole; poruka greške ima id `err-{name}`. */
 export const fieldAria = (name: string, error?: string) => ({
@@ -20,7 +20,7 @@ type Props = {
 
 export function Field({ id, name, label, error, children }: Props) {
   return (
-    <div className="grid gap-1.5">
+    <div className="grid gap-2">
       <label htmlFor={id} className="font-semibold">
         {label}
       </label>

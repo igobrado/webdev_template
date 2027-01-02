@@ -1,18 +1,19 @@
 // Izgled admina. Payloadovi stilovi su u `@layer payload-default`, pa pravila ovdje pobjeđuju bez `!important`.
 // Boje su iste kao na stranici (docs/DESIGN.md).
 :root {
-  --gi-yellow: #ffc800;
-  --gi-ink: #141414;
-  --gi-muted: #5a5a54;
-  --gi-line: #dcdcd6;
-  --gi-soft: #f6f6f2;
+  --gi-page: #0f3b2d;
+  --gi-accent: #d6ff2e;
+  --gi-ink: #10291f;
+  --gi-muted: #4d6358;
+  --gi-line: #d5dfcd;
+  --gi-soft: #f4f7ec;
 
   --style-radius-s: 8px;
   --style-radius-m: 12px;
   --style-radius-l: 18px;
   --theme-text: var(--gi-ink);
   --theme-elevation-50: var(--gi-soft);
-  --theme-elevation-100: #ecece6;
+  --theme-elevation-100: #e7edde;
   --theme-elevation-150: var(--gi-line);
   --nav-width: 264px;
 }
@@ -37,7 +38,7 @@ html {
 
 // prijava
 .template-minimal {
-  background: var(--gi-yellow);
+  background: var(--gi-page);
 
   &__wrap {
     padding: 40px;
@@ -77,7 +78,7 @@ html {
     text-decoration: none;
 
     &:hover {
-      background: #ecece6;
+      background: #e7edde;
     }
 
     &[aria-current] {
@@ -91,7 +92,7 @@ html {
   min-width: 24px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: var(--gi-yellow);
+  background: var(--gi-accent);
   color: var(--gi-ink);
   font-size: 13px;
   font-weight: 700;
@@ -115,7 +116,7 @@ html {
 }
 
 .btn--style-primary:not(.btn--disabled) {
-  --bg-color: var(--gi-yellow);
+  --bg-color: var(--gi-accent);
   --color: var(--gi-ink);
   --hover-bg: var(--gi-ink);
   --hover-color: #fff;
@@ -210,7 +211,7 @@ html {
   font-weight: 600;
 
   &:hover {
-    background: var(--gi-yellow);
+    background: var(--gi-accent);
     color: var(--gi-ink);
   }
 }
@@ -245,7 +246,7 @@ html {
   }
 
   &:hover {
-    background: var(--gi-yellow);
+    background: var(--gi-accent);
 
     span {
       color: var(--gi-ink);
@@ -255,7 +256,7 @@ html {
 
 // početna stranica se mijenja najčešće
 .gi-cards li:first-child .gi-card {
-  background: var(--gi-yellow);
+  background: var(--gi-accent);
 
   span {
     color: var(--gi-ink);
@@ -405,7 +406,7 @@ html {
       margin-left: 8px;
       padding: 1px 8px;
       border-radius: 999px;
-      background: var(--gi-yellow);
+      background: var(--gi-accent);
       color: var(--gi-ink);
       font-size: 12px;
       font-style: normal;
@@ -426,7 +427,7 @@ html {
     font-weight: 600;
 
     &:hover {
-      background: var(--gi-yellow);
+      background: var(--gi-accent);
     }
   }
 }
@@ -447,7 +448,7 @@ html {
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      background: var(--gi-yellow);
+      background: var(--gi-accent);
     }
 
     &:disabled {
@@ -464,7 +465,7 @@ html {
   margin-bottom: 20px;
   padding: 20px;
   border-radius: 18px;
-  background: var(--gi-yellow);
+  background: var(--gi-accent);
 
   &__line {
     display: flex;
@@ -568,7 +569,7 @@ html {
     cursor: pointer;
 
     &:hover {
-      background: var(--gi-yellow);
+      background: var(--gi-accent);
     }
 
     strong {
@@ -581,7 +582,7 @@ html {
   }
 }
 
-// proziran u zadanom izgledu, pa se kroz njega vidi žuta ploča s rečenicom
+// proziran u zadanom izgledu, pa se kroz njega vidi istaknuta ploča s rečenicom
 .doc-controls {
   background: #fff;
 }

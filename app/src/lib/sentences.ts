@@ -1,3 +1,4 @@
+import { DEFAULT_DRAWING, type DrawingKey } from '@/lib/drawings'
 import type { Home, Service, Subject } from '@/payload-types'
 
 /** Jedna rečenica na početnoj ("Imam kuću, a nema je u katastru.") i odgovor na nju. */
@@ -14,6 +15,8 @@ export type Sentence = {
   prepare: string
   work: string
   done: string
+  /** skica čestice uz rečenicu */
+  drawing: DrawingKey
   /** zajednički odgovor "Nešto drugo"; ne ide u popis usluga */
   isOther: boolean
 }
@@ -33,10 +36,18 @@ export const lowerFirst = (value: string): string =>
 
 type Input = { home: Home; subjects: Subject[]; services: Service[] }
 
+/** "a nema je u katastru": nastavak za popis u kojem početak već piše iznad. */
+export const endingText = ({ ending }: Sentence): string => ending.replace(/^[\s,;:–]+/, '')
+
 /** Sve rečenice redom iz admina: po početku, a zadnja u svakoj skupini je "Nešto drugo". */
 export function buildSentences({ home, subjects, services }: Input): Sentence[] {
   return subjects.flatMap((subject) => {
-    const make = (key: string, from: Partial<Service> | Home['other'], isOther: boolean) => ({
+    const make = (
+      key: string,
+      from: Partial<Service> | Home['other'],
+      isOther: boolean,
+      drawing: DrawingKey = DEFAULT_DRAWING,
+    ) => ({
       key,
       subjectId: subject.id,
       start: home.hero?.start ?? '',
@@ -48,11 +59,12 @@ export function buildSentences({ home, subjects, services }: Input): Sentence[] 
       prepare: from?.prepare ?? '',
       work: from?.work ?? '',
       done: from?.done ?? '',
+      drawing,
       isOther,
     })
     const own = services
       .filter(({ subject: ref }) => (typeof ref === 'object' ? ref?.id : ref) === subject.id)
-      .map((service) => make(String(service.id), service, false))
+      .map((service) => make(String(service.id), service, false, service.drawing))
     return home.other?.button ? [...own, make(`drugo-${subject.id}`, home.other, true)] : own
   })
 }

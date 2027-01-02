@@ -58,7 +58,7 @@ export default async function StoriesPage({ params }: Props) {
         {texts.intro && <p className="max-w-prose text-lead whitespace-pre-line">{texts.intro}</p>}
       </section>
 
-      <div className="bg-surface">
+      <div className="bg-surface text-ink">
         <div className="wrap divide-y divide-line">
           {stories.map((story) => {
             const { service } = story
@@ -83,11 +83,11 @@ export default async function StoriesPage({ params }: Props) {
                       media={story.photo}
                       sizes="(max-width: 768px) 100vw, 610px"
                       aspect="3/2"
-                      className="mt-7 rounded-panel"
+                      className="mt-7 rounded-photo"
                     />
                   )}
                 </div>
-                <div className="grid max-w-prose gap-6.5">
+                <div className="grid max-w-prose gap-6">
                   {parts.map(
                     ([label, value], i) =>
                       value && (

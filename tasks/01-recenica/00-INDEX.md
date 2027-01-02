@@ -8,11 +8,14 @@ Stranica po prijedlogu 1, na kojoj vlasnik sam uređuje svaki tekst.
 | 02 | [Stvarni sadržaj](02-stvarni-sadrzaj.md) | 01 | todo |
 | 03 | [Iskustva, predstavljanje i priče](03-iskustva-i-price.md) | 01 | done |
 | 04 | [Pronalaženje na Googleu](04-google.md) | 03 | done |
+| 05 | [Živa skica](05-ziva-skica.md) | 01 | done |
+| 06 | [Paleta Prsluk](06-paleta-prsluk.md) | 05 | done |
 
 ## Bilješke
 - **01:** što još nedostaje na stranici ispisuje početna ploča admina
 
 ## Odstupanja
+- **05:** izgled prati prijedlog C umjesto prijedloga 1; skice nemaju riječi koje je prototip imao, da vrijede za oba jezika
 - Prototip ima mjesto za fotografiju; stranica ga prikazuje tek kad se fotografija učita. Isto vrijedi za gumbe za poziv i telefon.
 
 ## Otvorena pitanja

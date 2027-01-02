@@ -8,7 +8,7 @@ import { ButtonLink } from './Button'
 
 const Text = ({ content }: TextBlock) =>
   content ? (
-    <section className="bg-surface">
+    <section className="bg-surface text-ink">
       <div className="wrap py-section">
         <RichText data={content} className="prose" />
       </div>
@@ -16,7 +16,7 @@ const Text = ({ content }: TextBlock) =>
   ) : null
 
 const Features = ({ heading, items }: FeaturesBlock) => (
-  <section className="bg-surface">
+  <section className="bg-surface text-ink">
     <div className="wrap grid gap-9 py-section">
       <h2 className="text-h2">{heading}</h2>
       <ul className="grid gap-x-14 gap-y-8 md:grid-cols-3">

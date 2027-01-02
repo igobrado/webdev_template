@@ -109,11 +109,11 @@ export async function seedContent(payload: Payload): Promise<void> {
       })
       ids[key] = doc.id
     }
-    for (const { subject, pageTitle, text } of services) {
+    for (const { subject, drawing, pageTitle, text } of services) {
       const doc = await payload.create({
         collection: 'services',
         locale: 'hr',
-        data: { ...text.hr, pageTitle: pageTitle.hr, subject: ids[subject], _status },
+        data: { ...text.hr, pageTitle: pageTitle.hr, subject: ids[subject], drawing, _status },
         context,
       })
       await payload.update({

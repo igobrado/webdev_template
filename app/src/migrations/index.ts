@@ -1,6 +1,7 @@
 import * as migration_20261229_095055_initial from './20261229_095055_initial';
 import * as migration_20261229_104810_price_i_iskustva from './20261229_104810_price_i_iskustva';
 import * as migration_20261229_115005_stranice_usluga from './20261229_115005_stranice_usluga';
+import * as migration_20270102_104821_skice from './20270102_104821_skice';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261229_115005_stranice_usluga.up,
     down: migration_20261229_115005_stranice_usluga.down,
-    name: '20261229_115005_stranice_usluga'
+    name: '20261229_115005_stranice_usluga',
+  },
+  {
+    up: migration_20270102_104821_skice.up,
+    down: migration_20270102_104821_skice.down,
+    name: '20270102_104821_skice'
   },
 ];

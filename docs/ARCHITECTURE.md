@@ -59,6 +59,7 @@ CMS odbija slug koji je već ruta aplikacije.
 
 - **Tekstovi:** svaki vidljivi tekst je u CMS-u. U `i18n/dictionaries` su samo nazivi za čitače ekrana i jezike.
 - **Rečenice:** `lib/sentences.ts` spaja početak (`subjects`), nastavak (`services`) i zajedničko "Nešto drugo" (`home.other`). Koriste ga stranica i obrada upita, pa iz forme dolazi samo ključ rečenice.
+- **Skica uz rečenicu:** usluga u polju `drawing` bira jednu od skica iz `lib/drawings.ts`; crta ih `components/home/Drawing`. Nova skica traži oboje i migraciju (enum). "Nešto drugo" uvijek ima samu česticu.
 - **Pitanja i odgovori:** ekran `components/admin/Questions` zamjenjuje popis kolekcije `services`; rečenica se popunjava u `SentenceField`, a tekst gumba nastaje iz nje (`lib/ending.ts`).
 - **Iskustva i priče:** dok ništa nije objavljeno, na početnoj nema dijela s iskustvima, a stranica priča vraća 404 i nema je u izborniku. Seed ih upisuje samo kao skice. Popis u adminu je `components/admin/EntryList`.
 - **Tražilice:** svaka objavljena usluga ima stranicu s istim odgovorom; adresa nastaje iz naslova pri prvoj objavi. `lib/business.ts` ispisuje podatke o firmi (schema.org) iz Podataka o firmi, a prvi grad iz polja „Gdje radite” dodaje se u naslove usluga. `robots.txt` dopušta slike pod `/api/media/file/`.

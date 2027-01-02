@@ -14,7 +14,7 @@ export const endingField = (): TextField => {
   } as TextField
 }
 
-/** Odgovor na rečenicu, istim redom i nazivima kao na crnoj ploči na stranici. */
+/** Odgovor na rečenicu, istim redom i nazivima kao u istaknutom pojasu na stranici. */
 export const answerFields: Field[] = [
   text('title', 'Treba vam …', {
     placeholder: 'Pokazivanje međe',

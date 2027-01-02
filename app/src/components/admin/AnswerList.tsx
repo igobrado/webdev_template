@@ -21,7 +21,7 @@ export async function AnswerList({ req }: UIFieldServerProps) {
     <div className="field-type gi-answers">
       <h3>Tekstovi odgovora</h3>
       <p>
-        Svaka rečenica ima svoj odgovor. Odaberite je ovdje ili kliknite tekst na crnoj ploči u
+        Svaka rečenica ima svoj odgovor. Odaberite je ovdje ili kliknite tekst u istaknutom pojasu u
         pregledu.
       </p>
       <ul>

@@ -150,6 +150,23 @@ export interface Service {
   button?: string | null;
   subject: number | Subject;
   /**
+   * Crtež čestice uz veliku rečenicu. Svjetlija ploha je ono na što se posao odnosi.
+   */
+  drawing:
+    | 'parcel'
+    | 'subdivision'
+    | 'boundary'
+    | 'areas'
+    | 'unregistered'
+    | 'extension'
+    | 'sale'
+    | 'flats'
+    | 'floorplan'
+    | 'topography'
+    | 'setout'
+    | 'utilities'
+    | 'asbuilt';
+  /**
    * Naziv usluge. Vidi se i u popisu usluga na stranici.
    */
   title?: string | null;
@@ -541,6 +558,7 @@ export interface ServicesSelect<T extends boolean = true> {
   ending?: T;
   button?: T;
   subject?: T;
+  drawing?: T;
   title?: T;
   explain?: T;
   prepare?: T;
@@ -830,10 +848,14 @@ export interface Home {
     start?: string | null;
     subjectLabel?: string | null;
     situationLabel?: string | null;
+    /**
+     * Da nitko ne pomisli da je na skici stvarna čestica.
+     */
+    drawingNote?: string | null;
   };
   answer?: {
     /**
-     * Žuti dio ispred naziva usluge.
+     * Riječi ispred naziva usluge.
      */
     lead?: string | null;
     prepareLabel?: string | null;
@@ -1036,6 +1058,7 @@ export interface HomeSelect<T extends boolean = true> {
         start?: T;
         subjectLabel?: T;
         situationLabel?: T;
+        drawingNote?: T;
       };
   answer?:
     | T
