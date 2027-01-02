@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated, authenticatedOrPublished } from '@/access'
-import { autosavedDrafts } from '@/fields/drafts'
+import { autosavedDrafts } from '@/cms/fields'
 import { text } from '@/fields/text'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/lib/revalidate'
 

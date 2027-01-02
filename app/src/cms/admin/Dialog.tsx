@@ -21,12 +21,12 @@ export function Dialog({ title, note, onClose, children, actions, closeLabel = '
     dialog.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus()
   }, [])
   return (
-    <dialog ref={dialog} className="gi-dialog" aria-labelledby={id} onClose={onClose}>
+    <dialog ref={dialog} className="cms-dialog" aria-labelledby={id} onClose={onClose}>
       <h2 id={id}>{title}</h2>
-      {note && <p className="gi-dialog__note">{note}</p>}
+      {note && <p className="cms-dialog__note">{note}</p>}
       {children}
-      <div className="gi-dialog__actions">
-        <button type="button" className="gi-action" onClick={() => dialog.current?.close()}>
+      <div className="cms-dialog__actions">
+        <button type="button" className="cms-action" onClick={() => dialog.current?.close()}>
           {closeLabel}
         </button>
         {actions}

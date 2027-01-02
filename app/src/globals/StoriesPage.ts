@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { authenticated, authenticatedOrPublished } from '@/access'
-import { autosavedDrafts } from '@/fields/drafts'
+import { autosavedDrafts } from '@/cms/fields'
 import { longText, text } from '@/fields/text'
 import { livePreview } from '@/lib/preview'
 import { revalidateAfterChange } from '@/lib/revalidate'
@@ -15,7 +15,7 @@ export const StoriesPage: GlobalConfig = {
     hideAPIURL: true,
     description: 'Zajednički svim pričama. Same priče su u izborniku pod „Priče s terena”.',
     livePreview: livePreview(() => ({ key: 'stories' })),
-    components: { elements: { UnpublishButton: '@/components/admin/Nothing#Nothing' } },
+    components: { elements: { UnpublishButton: '@/cms/admin/Nothing#Nothing' } },
   },
   access: { read: authenticatedOrPublished, update: authenticated },
   versions: { ...autosavedDrafts, max: 50 },

@@ -4,8 +4,8 @@ import Link from 'next/link'
 import { useEffect, useState, type MouseEvent } from 'react'
 
 import { useAuth } from '@payloadcms/ui'
-import { usersHref } from './links'
-import { api } from './page-drafts'
+import { usersHref } from '../links'
+import { api } from './api'
 
 type User = { id: number; name?: string | null; email: string; role: 'owner' | 'editor' }
 
@@ -30,14 +30,14 @@ export function UsersPanel({ onLeave }: { onLeave: (event: MouseEvent, href: str
   }, [])
 
   const link = (href: string, label: string) => (
-    <Link href={href} className="gi-action" onClick={(event) => onLeave(event, href)}>
+    <Link href={href} className="cms-action" onClick={(event) => onLeave(event, href)}>
       {label}
     </Link>
   )
 
   return (
     <>
-      <ul className="gi-rows">
+      <ul className="cms-rows">
         {users.map(({ id, name, email, role }) => (
           <li key={id}>
             <Link
@@ -53,7 +53,7 @@ export function UsersPanel({ onLeave }: { onLeave: (event: MouseEvent, href: str
           </li>
         ))}
       </ul>
-      <p className="gi-panes__actions">
+      <p className="cms-panes__actions">
         {user?.role === 'owner' && link(`${usersHref}/create`, '+ Dodaj korisnika')}
         {link('/admin/logout', 'Odjava')}
       </p>

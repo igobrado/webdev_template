@@ -1,5 +1,5 @@
-import { editable } from '@/lib/edit'
-import { AddItem, ItemTools } from '../EditControls'
+import { editable } from '@/cms/protocol'
+import { AddItem, ItemTools } from '@/cms/page/EditControls'
 import type { Testimonial } from '@/payload-types'
 
 type Props = { heading?: string | null; items: Testimonial[]; editing?: boolean }

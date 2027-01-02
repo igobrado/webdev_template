@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 
 import { Blocks } from '@/components/Blocks'
 import { defaultLocale, isLocale } from '@/i18n/config'
-import { editable } from '@/lib/edit'
+import { editable } from '@/cms/protocol'
 import { getInterface, getPage, getPageLinks, getSiteSettings, isEditing } from '@/lib/queries'
 import { buildMetadata } from '@/lib/seo'
 import { SITE_NAME } from '@/lib/site'

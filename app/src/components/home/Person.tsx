@@ -1,6 +1,6 @@
-import { editable } from '@/lib/edit'
+import { editable } from '@/cms/protocol'
 import type { Home } from '@/payload-types'
-import { PhotoEditor } from '../EditControls'
+import { PhotoEditor } from '@/cms/page/EditControls'
 import { Picture } from '../Picture'
 
 type Props = { texts: Home['person']; editing?: boolean }

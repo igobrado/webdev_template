@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { relativeUrl } from '@/components/Picture'
 import { Dialog } from './Dialog'
-import { loadPhotos, uploadPhoto, type Photo } from './page-drafts'
+import { loadPhotos, uploadPhoto, type Photo } from './api'
 
 type Props = {
   current: unknown
@@ -51,23 +51,23 @@ export function PhotoDialog({ current, onPick, onClose }: Props) {
       onClose={onClose}
       actions={
         Boolean(current) && (
-          <button type="button" className="gi-action" onClick={() => onPick(null)}>
+          <button type="button" className="cms-action" onClick={() => onPick(null)}>
             Ukloni sa stranice
           </button>
         )
       }
     >
-      <label className="gi-field">
+      <label className="cms-field">
         <span>Što je na slici? (nije obavezno)</span>
         <input
           type="text"
           value={alt}
-          placeholder="Geodet s instrumentom na gradilištu"
+          placeholder="Tko ili što je na slici i gdje"
           onChange={({ target }) => setAlt(target.value)}
         />
         <small>Čitaju je ljudi koji sliku ne vide i Google.</small>
       </label>
-      <label className="gi-action gi-action--main gi-upload">
+      <label className="cms-action cms-action--main cms-upload">
         {isBusy ? 'Učitavam…' : 'Odaberi s uređaja'}
         <input
           type="file"
@@ -77,14 +77,14 @@ export function PhotoDialog({ current, onPick, onClose }: Props) {
         />
       </label>
       {error && (
-        <p role="alert" className="gi-dialog__error">
+        <p role="alert" className="cms-dialog__error">
           {error}
         </p>
       )}
       {photos.length > 0 && (
         <>
           <h3>Ili jedna od postojećih</h3>
-          <div className="gi-photos">
+          <div className="cms-photos">
             {photos.map((photo) => (
               <button
                 key={photo.id}

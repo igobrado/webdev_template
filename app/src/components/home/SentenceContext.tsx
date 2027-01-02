@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
-import { PREVIEW_FIELD_EVENT, type PickSentenceMessage } from '@/lib/preview'
+import type { PickMessage } from '@/cms/protocol'
+import { PREVIEW_FIELD_EVENT } from '@/lib/preview'
 import type { Sentence } from '@/lib/sentences'
 
 type Value = {
@@ -36,7 +37,7 @@ export function SentenceProvider({ sentences, initialKey, children }: Props) {
       else if (isAfter) setKey((key) => key ?? sentences[0]?.key)
       else if (/^(hero|inquiry)__.*Before$/.test(path)) setKey(undefined)
     }
-    const pick = ({ origin, data }: MessageEvent<PickSentenceMessage>) => {
+    const pick = ({ origin, data }: MessageEvent<PickMessage>) => {
       if (origin === location.origin && data?.type === 'cms-pick') setKey(data.key)
     }
     addEventListener(PREVIEW_FIELD_EVENT, follow)

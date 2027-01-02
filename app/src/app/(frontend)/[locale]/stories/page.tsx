@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { ButtonLink } from '@/components/Button'
-import { AddItem, ItemTools, PhotoEditor } from '@/components/EditControls'
+import { AddItem, ItemTools, PhotoEditor } from '@/cms/page/EditControls'
 import { Picture } from '@/components/Picture'
 import { isLocale } from '@/i18n/config'
 import { homeSection, href } from '@/i18n/routes'
-import { editable } from '@/lib/edit'
+import { editable } from '@/cms/protocol'
 import { SERVICE_PARAM, storyAnchor } from '@/lib/preview'
 import {
   getHome,

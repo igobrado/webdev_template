@@ -25,6 +25,24 @@ const eslintConfig = [
     },
   },
   {
+    // CMS se prenosi u druge projekte, pa ne smije ovisiti o ovome (src/cms/README.md)
+    files: ['src/cms/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^@/(?!cms\\.config$|access$|i18n/|components/Picture$|lib/phone$)',
+              message: 'CMS ne smije znati za projekt; podatak dodaj u cms.config.ts.',
+            },
+            { regex: '^(\\.\\./){2,}', message: 'Ne izlazi iz src/cms.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
     ignores: [
       '.next/',
       'e2e/',

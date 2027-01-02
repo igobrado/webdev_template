@@ -2,7 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { authenticated, authenticatedOrPublished } from '@/access'
 import { answerFields, endingField } from '@/fields/answer'
-import { autosavedDrafts } from '@/fields/drafts'
+import { autosavedDrafts } from '@/cms/fields'
 import { longText, section, text } from '@/fields/text'
 import { livePreview } from '@/lib/preview'
 import { revalidateAfterChange } from '@/lib/revalidate'
@@ -20,7 +20,7 @@ export const Home: GlobalConfig = {
     // bez objavljene početne stranica bi bila prazna
     components: {
       elements: {
-        UnpublishButton: '@/components/admin/Nothing#Nothing',
+        UnpublishButton: '@/cms/admin/Nothing#Nothing',
         beforeDocumentControls: ['@/components/admin/AnswerEditor#AnswerEditor'],
       },
     },

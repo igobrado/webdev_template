@@ -7,7 +7,7 @@ import { useTransition } from 'react'
 export type Movable = { id: number; key?: string | null }
 
 type Props = {
-  collection: 'services' | 'subjects' | 'testimonials' | 'stories'
+  collection: string
   /** što se pomiče, za čitače ekrana */
   name: string
   item: Movable
@@ -38,7 +38,7 @@ export function MoveButtons({ collection, name, item, previous, next }: Props) {
     })
 
   return (
-    <span className="gi-move">
+    <span className="cms-move">
       <button
         type="button"
         aria-label={`Pomakni gore: ${name}`}

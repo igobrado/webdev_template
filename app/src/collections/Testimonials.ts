@@ -1,8 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated, authenticatedOrPublished } from '@/access'
-import { autosavedDrafts } from '@/fields/drafts'
-import { removedField } from '@/fields/removed'
+import { autosavedDrafts, removedField } from '@/cms/fields'
 import { longText, text } from '@/fields/text'
 import { livePreview } from '@/lib/preview'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/lib/revalidate'
@@ -15,7 +14,7 @@ export const Testimonials: CollectionConfig = {
     group: false,
     hideAPIURL: true,
     components: {
-      views: { list: { Component: '@/components/admin/EntryList#TestimonialList' } },
+      views: { list: { Component: '@/components/admin/EntryLists#TestimonialList' } },
     },
     livePreview: livePreview(() => ({ section: 'iskustva' })),
   },

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 
 import { changesTo, nameOf, type Change, type Content } from './content'
-import { loadPublished, type PastVersion } from './page-drafts'
+import { loadPublished, type PastVersion } from './api'
 
 /** Objava više dokumenata odjednom vlasniku je jedna objava. */
 const ONE_PUBLISH_MS = 2 * 60 * 1000
@@ -62,13 +62,13 @@ export function HistoryPanel({ content, onRestore }: Props) {
   }
 
   return (
-    <ul className="gi-rows">
+    <ul className="cms-rows">
       {pointsOf(versions.filter(({ doc }) => content.draft[doc]))
         .slice(0, SHOWN)
         .map(({ at, docs }, i) => {
           const names = [...docs].map((doc) => nameOf(content, doc))
           return (
-            <li key={at} className="gi-rows__item">
+            <li key={at} className="cms-rows__item">
               <div>
                 <strong>{date.format(new Date(at))}</strong>
                 <span>
@@ -81,7 +81,7 @@ export function HistoryPanel({ content, onRestore }: Props) {
               ) : (
                 <button
                   type="button"
-                  className="gi-action"
+                  className="cms-action"
                   aria-label={`Vrati verziju ${date.format(new Date(at))}`}
                   onClick={() => restore(at)}
                 >

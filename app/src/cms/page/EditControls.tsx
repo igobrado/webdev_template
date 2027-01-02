@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 
-import type { EditAct, PageMessage } from '@/lib/edit'
+import type { EditAct, PageMessage } from '../protocol'
 
 // Alati koji se crtaju samo na ekranu Stranica u adminu. Ništa ne spremaju: javljaju ekranu oko okvira što je traženo.
 const act = (name: EditAct, target: string) => {
@@ -60,7 +60,7 @@ export function ItemTools({ doc, name, isFirst, isLast }: ItemProps) {
   )
 }
 
-/** `to` je kolekcija, a za rečenice i početak kojem pripada: `services/2`. */
+/** `to` je kolekcija, a uz `group` i skupina kojoj pripada: `services/2`. */
 export function AddItem({ to, children }: { to: string; children: ReactNode }) {
   return (
     <button
@@ -116,12 +116,19 @@ export function PhotoEditor({ on, target, hint, isEmpty, className = '', childre
   )
 }
 
-export function DrawingEditor({ doc, children }: { doc: string; children: ReactNode }) {
+type ChoiceProps = {
+  /** dokument i polje, npr. `services/3:drawing`; polje mora biti u `choices` */
+  target: string
+  label: string
+  children: ReactNode
+}
+
+export function ChoiceEditor({ target, label, children }: ChoiceProps) {
   return (
     <div className="group/photo relative">
       {children}
-      <button type="button" onClick={() => act('drawing', doc)} className={overlay}>
-        Promijeni skicu
+      <button type="button" onClick={() => act('choose', target)} className={overlay}>
+        {label}
       </button>
     </div>
   )

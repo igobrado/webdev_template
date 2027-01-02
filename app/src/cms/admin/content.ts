@@ -1,22 +1,26 @@
 import { generateKeyBetween } from 'payload/shared'
 
 import { defaultLocale, locales, type Locale } from '@/i18n/config'
-import { DRAWINGS } from '@/lib/drawings'
-import { BLANK } from '@/lib/edit'
+import { cms } from '@/cms.config'
+import { BLANK } from '../protocol'
+import type { FieldInfo, Schema } from '../schema'
 
 // Sav sadržaj stranice u pregledniku: objavljeno i skica, kakve ih vraća API uz `locale=all`. Iz razlike nastaje popis
 // promjena, a iz skice popis praznih mjesta.
 
 export type Doc = Record<string, unknown> & { updatedAt?: string; createdAt?: string }
-/** `home` ili `services/3`; nikad objavljen dokument nije u `live`. */
-export type Content = { live: Record<string, Doc>; draft: Record<string, Doc> }
+/** Ključ dokumenta je `home` ili `services/3`; nikad objavljen dokument nije u `live`. */
+export type Content = { schema: Schema; live: Record<string, Doc>; draft: Record<string, Doc> }
 
 /** Izmjena jednog polja. Za polja bez prijevoda jezik nije bitan. */
 export type Change = { locale: Locale; doc: string; path: string; value: unknown }
 
-export const GLOBALS = ['home', 'stories-page', 'interface', 'site-settings'] as const
-export const COLLECTIONS = ['subjects', 'services', 'testimonials', 'stories', 'pages'] as const
-export type CollectionName = (typeof COLLECTIONS)[number]
+export const GLOBALS = Object.keys(cms.globals)
+export const COLLECTIONS = Object.keys(cms.collections)
+
+const slugOf = (doc: string): string => doc.split('/')[0]
+export const fieldOf = (content: Content, doc: string, path: string): FieldInfo | undefined =>
+  content.schema[slugOf(doc)]?.[path]
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -26,10 +30,6 @@ const isLocalized = (value: unknown): value is Partial<Record<Locale, unknown>> 
   isObject(value) &&
   Object.keys(value).length > 0 &&
   Object.keys(value).every((key) => (locales as readonly string[]).includes(key))
-
-// prazno polje ne otkriva ima li prijevod, pa su ova navedena
-const SHARED =
-  /^(_order|removed|subject|drawing|service|photo|person\.photo|siteName|phone|contactEmail|inquiryNotifyTo|business\..+|(seo|meta)\.image|showIn(Nav|Footer))$/
 
 const at = (value: unknown, path: string): unknown =>
   path.split('.').reduce<unknown>((v, key) => (v as Record<string, unknown> | null)?.[key], value)
@@ -66,33 +66,40 @@ export const textOf = (doc: Doc | undefined, path: string, locale = defaultLocal
   return typeof value === 'string' ? value : ''
 }
 
-function write(doc: Doc, { path, locale, value }: Change): Doc {
+function write(doc: Doc, { path, locale, value }: Change, isTranslated: boolean): Doc {
   const keys = path.split('.')
   const last = keys.pop()!
   const next = structuredClone(doc)
   let parent = next as Record<string, unknown>
   for (const key of keys) parent = (parent[key] ??= {}) as Record<string, unknown>
   const current = parent[last]
-  parent[last] =
-    SHARED.test(path) || path === 'layout'
-      ? withLocale(current, value, locale)
-      : { ...(isLocalized(current) ? current : {}), [locale]: value }
+  // prazno polje samo ne otkriva ima li prijevod, pa to kaže shema
+  parent[last] = isTranslated
+    ? { ...(isLocalized(current) ? current : {}), [locale]: value }
+    : withLocale(current, value, locale)
   return next
 }
 
 export function applyChanges(content: Content, changes: Change[]): Content {
   const draft = { ...content.draft }
   for (const change of changes) {
-    if (draft[change.doc]) draft[change.doc] = write(draft[change.doc], change)
+    const isTranslated = Boolean(fieldOf(content, change.doc, change.path)?.localized)
+    if (draft[change.doc]) draft[change.doc] = write(draft[change.doc], change, isTranslated)
   }
   return { ...content, draft }
 }
 
 type LexicalText = { root: { children: { children: unknown[] }[] } }
 
+/** Oblikovani tekst, izravno ili po jezicima. */
+const isRichText = (value: unknown): boolean =>
+  isLocalized(value)
+    ? Object.values(value).some(isRichText)
+    : isObject(value) && isObject(value.root)
+
 /**
  * Tekst upisan na stranici → izmjena polja. Tekst unutar blokova (`layout.0.content.2`) sprema se zajedno s cijelim
- * sadržajem stranice, jer API ne zna promijeniti samo jedan odlomak.
+ * poljem, jer API ne zna promijeniti samo jedan odlomak.
  */
 export function textChange(
   content: Content,
@@ -100,15 +107,15 @@ export function textChange(
 ): Change {
   const [doc, path] = target.split(':')
   const [field, row, part, ...rest] = path.split('.')
-  if (field !== 'layout') return { locale, doc, path, value }
+  if (fieldOf(content, doc, field)?.kind !== 'rows') return { locale, doc, path, value }
 
-  const source = at(content.draft[doc], 'layout')
-  const layout = structuredClone(inLocale(source, locale)) as Record<string, unknown>[]
-  const block = layout[Number(row)]
-  if (part === 'content') {
+  const source = at(content.draft[doc], field)
+  const rows = structuredClone(inLocale(source, locale)) as Record<string, unknown>[]
+  const block = rows[Number(row)]
+  if (isRichText(at(source, `${row}.${part}`))) {
     // neprevedeni blok na stranici pokazuje hrvatski tekst, pa se od njega i kreće
-    block.content ??= structuredClone(at(inLocale(source, defaultLocale), `${row}.content`))
-    const paragraph = (block.content as LexicalText).root.children[Number(rest[0])]
+    block[part] ??= structuredClone(at(inLocale(source, defaultLocale), `${row}.${part}`))
+    const paragraph = (block[part] as LexicalText).root.children[Number(rest[0])]
     paragraph.children = value
       .split('\n')
       .flatMap((text, i) => [
@@ -123,7 +130,7 @@ export function textChange(
     const parent = keys.length > 0 ? at(block, keys.join('.')) : block
     ;(parent as Record<string, unknown>)[last] = value
   }
-  return { locale, doc, path: 'layout', value: layout }
+  return { locale, doc, path: field, value: rows }
 }
 
 /** Izmjene koje vraćaju sadašnje stanje. */
@@ -134,7 +141,7 @@ export const inverse = (content: Content, changes: Change[]): Change[] =>
   }))
 
 /** Dokumenti kolekcije iz skice, redom sa stranice i bez obrisanih. */
-export const listOf = (content: Content, collection: CollectionName, from = content.draft) =>
+export const listOf = (content: Content, collection: string, from = content.draft) =>
   Object.entries(from)
     .filter(([key, doc]) => key.startsWith(`${collection}/`) && !doc.removed)
     .map(([key, doc]) => ({ key, id: Number(key.split('/')[1]), doc }))
@@ -144,15 +151,15 @@ export const listOf = (content: Content, collection: CollectionName, from = cont
     })
 
 /** Mjesto iza svih postojećih, za novu stavku. */
-export const lastOrder = (content: Content, collection: CollectionName): string =>
+export const lastOrder = (content: Content, collection: string): string =>
   generateKeyBetween((listOf(content, collection).at(-1)?.doc._order as string) ?? null, null)
 
-/** Pomak za jedno mjesto; rečenice se pomiču među rečenicama istog početka. */
+/** Pomak za jedno mjesto; ako kolekcija ima `group`, samo unutar iste skupine. */
 export function moved(content: Content, key: string, step: -1 | 1): Change | null {
-  const collection = key.split('/')[0] as CollectionName
+  const collection = slugOf(key)
   const list = listOf(content, collection)
-  const own = content.draft[key]?.subject
-  const group = collection === 'services' ? list.filter(({ doc }) => doc.subject === own) : list
+  const by = cms.collections[collection].group
+  const group = by ? list.filter(({ doc }) => doc[by] === content.draft[key]?.[by]) : list
   const target = group[group.findIndex((item) => item.key === key) + step]
   if (!target) return null
   const beyond = list[list.indexOf(target) + step]
@@ -164,67 +171,28 @@ export function moved(content: Content, key: string, step: -1 | 1): Change | nul
 
 // ---------------------------------------------------------------- popis promjena
 
-const SECTIONS: Record<string, string> = {
-  'home.hero': 'Prvi ekran',
-  'home.answer': 'Odgovor, naslovi',
-  'home.other': 'Nešto drugo',
-  'home.services': 'Popis usluga',
-  'home.person': 'Tko dolazi',
-  'home.testimonials': 'Iskustva',
-  'home.inquiry': 'Obrazac za upit',
-  'interface.nav': 'Izbornik',
-  'interface.errors': 'Greške u obrascu',
-  'interface.notFound': 'Nepostojeća stranica',
-  'site-settings.business': 'Lokacija',
-  'site-settings.seo': 'Google i dijeljenje',
-  'site-settings': 'Podaci o firmi',
-  'stories-page': 'Priče s terena, naslovi',
-}
-
-const FIELDS: Record<string, string> = {
-  label: 'gumb',
-  word: 'riječ u rečenici',
-  ending: 'rečenica',
-  title: 'naziv',
-  explain: 'objašnjenje',
-  prepare: 'što klijent pripremi',
-  work: 'što radite',
-  done: 'što dobije na kraju',
-  pageTitle: 'naslov stranice',
-  more: 'dodatni tekst',
-  subject: 'što posjetitelj ima',
-  drawing: 'skica',
-  quote: 'izjava',
-  author: 'ime',
-  detail: 'posao i mjesto',
-  place: 'mjesto i godina',
-  problem: 'problem',
-  result: 'završetak',
-  photo: 'fotografija',
-  service: 'ista situacija na početnoj',
-  slug: 'adresa stranice',
-  intro: 'uvod',
-  layout: 'tekst',
-  _order: 'položaj',
-  showInNav: 'prikaz u izborniku',
-  showInFooter: 'prikaz u podnožju',
-}
-
-const NAMES: Record<CollectionName, [field: string, prefix: string, unnamed: string]> = {
-  subjects: ['label', 'Izbor: ', 'Izbor'],
-  services: ['title', '', 'Rečenica bez naziva'],
-  testimonials: ['author', 'Iskustvo: ', 'Iskustvo klijenta'],
-  stories: ['title', 'Priča: ', 'Priča bez naslova'],
-  pages: ['title', '', 'Stranica bez naslova'],
-}
+const COMMON_LABELS: Record<string, string> = { _order: 'položaj', slug: 'adresa stranice' }
 
 /** Naziv dokumenta kakav vlasnik prepoznaje. */
 export function nameOf(content: Content, key: string): string {
-  const [collection] = key.split('/')
-  if (!key.includes('/')) return SECTIONS[key] ?? 'Početna'
-  const [field, prefix, unnamed] = NAMES[collection as CollectionName]
-  const name = textOf(content.draft[key] ?? content.live[key], field)
-  return name && !name.startsWith('[') ? prefix + name : unnamed
+  const slug = slugOf(key)
+  if (cms.globals[slug]) return cms.globals[slug].label
+  const { name, prefix = '', unnamed } = cms.collections[slug]
+  const value = textOf(content.draft[key] ?? content.live[key], name)
+  return value && !value.startsWith('[') ? prefix + value : unnamed
+}
+
+/** Naziv polja uz naziv dokumenta; globali se dijele na dijelove stranice. */
+function labelOf(content: Content, { doc, path }: Change): string {
+  const slug = slugOf(doc)
+  const name = nameOf(content, doc)
+  if (cms.globals[slug]) return cms.globals[slug].sections?.[path.split('.')[0]] ?? name
+  const fallback = fieldOf(content, doc, path)?.label
+  const label =
+    cms.collections[slug].labels?.[path] ??
+    COMMON_LABELS[path] ??
+    (fallback ? fallback.charAt(0).toLowerCase() + fallback.slice(1) : 'ostalo')
+  return `${name}, ${label}`
 }
 
 export type Difference = {
@@ -235,28 +203,36 @@ export type Difference = {
   undo: Change[]
 }
 
-// gumb nastaje iz rečenice, a ostalo održava Payload
-const IGNORED = new Set(['id', 'createdAt', 'updatedAt', '_status', 'globalType', 'button'])
+// održava ih Payload
+const IGNORED = new Set(['id', 'createdAt', 'updatedAt', '_status', 'globalType'])
+const isDerived = (doc: string, path: string): boolean =>
+  Boolean(cms.collections[slugOf(doc)]?.derived?.includes(path))
 
 // za stranicu je svejedno je li polje prazno, isključeno ili nikad upisano
 const plain = (value: unknown): string => JSON.stringify(value || null)
 const same = (a: unknown, b: unknown): boolean => plain(a) === plain(b)
 
 /** Sva različita polja, jezik po jezik. */
-function compare(doc: string, live: Doc, draft: Doc, prefix = ''): (Change & { now: unknown })[] {
+function compare(
+  content: Content,
+  doc: string,
+  live: Doc,
+  draft: Doc,
+  prefix = '',
+): (Change & { now: unknown })[] {
   const keys = new Set([...Object.keys(live), ...Object.keys(draft)])
   return [...keys].flatMap((key) => {
     const path = prefix + key
-    if (!prefix && IGNORED.has(key)) return []
+    if (!prefix && (IGNORED.has(key) || isDerived(doc, key))) return []
     const [was, now] = [live[key], draft[key]]
-    if (path === 'layout' || isLocalized(was) || isLocalized(now)) {
+    if (fieldOf(content, doc, path)?.kind === 'rows' || isLocalized(was) || isLocalized(now)) {
       return locales.flatMap((locale) => {
         const [value, current] = [inLocale(was, locale), inLocale(now, locale)]
         return same(value, current) ? [] : [{ locale, doc, path, value, now: current }]
       })
     }
     if (isObject(was) || isObject(now))
-      return compare(doc, (was ?? {}) as Doc, (now ?? {}) as Doc, `${path}.`)
+      return compare(content, doc, (was ?? {}) as Doc, (now ?? {}) as Doc, `${path}.`)
     return same(was, now)
       ? []
       : [{ locale: defaultLocale, doc, path, value: was ?? null, now: now ?? null }]
@@ -264,14 +240,15 @@ function compare(doc: string, live: Doc, draft: Doc, prefix = ''): (Change & { n
 }
 
 function describe(content: Content, { doc, path, now }: Change & { now: unknown }): string {
-  const field = path.split('.').at(-1)
-  if (field === '_order') return 'Novi redoslijed'
-  if (field === 'photo' || field === 'image')
-    return now ? 'Nova fotografija' : 'Fotografija uklonjena'
-  if (field === 'drawing') return DRAWINGS[now as keyof typeof DRAWINGS]
-  if (field === 'subject') return textOf(content.draft[`subjects/${now}`], 'label') || '(prazno)'
-  if (field === 'service') return textOf(content.draft[`services/${now}`], 'title') || '(prazno)'
-  if (field === 'layout') return `Promijenjen tekst na stranici ${nameOf(content, doc)}`
+  if (path === '_order') return 'Novi redoslijed'
+  const { kind, relationTo, options } = fieldOf(content, doc, path) ?? {}
+  if (kind === 'upload') return now ? 'Nova fotografija' : 'Fotografija uklonjena'
+  if (kind === 'rows') return 'Promijenjen tekst'
+  if (kind === 'choice') return options?.[String(now)] ?? '(prazno)'
+  if (kind === 'relation') {
+    const name = relationTo && cms.collections[relationTo]?.name
+    return (name && textOf(content.draft[`${relationTo}/${now}`], name)) || '(prazno)'
+  }
   if (typeof now === 'boolean') return now ? 'Uključeno' : 'Isključeno'
   return now ? String(now).trim() : '(prazno)'
 }
@@ -295,19 +272,17 @@ export function differences(content: Content): Difference[] {
     const mark = (value: boolean): Change[] => [
       { locale: defaultLocale, doc, path: 'removed', value },
     ]
-    const collection = doc.split('/')[0]
+    const collection = slugOf(doc)
     if (!live[doc]) {
       if (draft[doc].removed) return []
-      const canRemove = collection !== 'subjects' && collection !== 'pages'
+      const canRemove = Boolean(fieldOf(content, doc, 'removed'))
       return [{ doc, label: name, detail: 'Dodano', undo: canRemove ? mark(true) : [] }]
     }
     if (draft[doc].removed) return [{ doc, label: name, detail: 'Obrisano', undo: mark(false) }]
-    return compare(doc, live[doc], draft[doc])
+    return compare(content, doc, live[doc], draft[doc])
       .filter(({ path }) => path !== '_order' || isReordered[collection])
       .map(({ now, ...undo }) => {
-        const label = doc.includes('/')
-          ? `${name}, ${FIELDS[undo.path] ?? 'ostalo'}`
-          : (SECTIONS[`${doc}.${undo.path.split('.')[0]}`] ?? SECTIONS[doc] ?? 'Početna')
+        const label = labelOf(content, undo)
         return {
           doc,
           label: undo.locale === defaultLocale ? label : `${label} (engleski)`,
@@ -320,7 +295,7 @@ export function differences(content: Content): Difference[] {
 
 /** Razlika prema starijem stanju, kao izmjene skice. */
 export const changesTo = (content: Content, doc: string, target: Doc): Change[] =>
-  compare(doc, target, content.draft[doc])
+  compare(content, doc, target, content.draft[doc])
     // položaj i adresa pripadaju sadašnjem rasporedu
     .filter(({ path }) => path !== '_order' && path !== 'slug' && at(target, path) !== undefined)
     .map(({ locale, path, value }) => ({ locale, doc, path, value }))
@@ -335,7 +310,7 @@ export type Blank = {
   token?: string
   /** stranica na kojoj se vidi, ili `postavke` */
   page: string
-  /** rečenica koja mora biti odabrana da se tekst vidi */
+  /** stavka koja mora biti odabrana na stranici da se tekst vidi */
   pick?: string
 }
 
@@ -361,42 +336,37 @@ function texts(value: unknown, path = ''): [path: string, text: string][] {
   )
 }
 
-/** Podaci koje vlasnik još nije upisao, redom kojim stoje na stranici. */
-export function blanks(content: Content, settings: Set<string>): Blank[] {
-  const inDoc = (doc: string, page: string, pick?: string, only?: string): Blank[] =>
+/** Polja koja se uređuju u Postavkama, i kad se vide i na stranici. */
+const inSettings = new Set(cms.settings.flatMap(({ fields }) => fields.map(({ target }) => target)))
+
+/** Podaci koje vlasnik još nije upisao, redom iz `cms.config.ts`. */
+export function blanks(content: Content): Blank[] {
+  const inDoc = (doc: string, page: string, pick?: string, only = ''): Blank[] =>
     texts(inLocale(content.draft[doc], defaultLocale))
-      .filter(([path]) => !only || path.startsWith(only))
+      .filter(([path]) => path.startsWith(only) && !isDerived(doc, path))
       .flatMap(([path, text]) =>
         [...text.matchAll(BLANK)].map(([token]) => ({
           target: `${doc}:${path}`,
           label: readable(token),
           token,
-          page: settings.has(`${doc}:${path}`) ? 'postavke' : page,
+          page: inSettings.has(`${doc}:${path}`) ? 'postavke' : page,
           pick,
         })),
       )
-  const empty = (target: string, label: string, page: string): Blank[] => {
-    const [doc, path] = target.split(':')
-    return at(content.draft[doc], path) ? [] : [{ target, label, page }]
-  }
-  const subject = listOf(content, 'subjects')[0]?.id
-  return [
-    ...inDoc('home', 'home', undefined, 'hero.'),
-    ...inDoc('home', 'home', undefined, 'answer.'),
-    ...listOf(content, 'services').flatMap(({ key, id }) => inDoc(key, 'home', String(id))),
-    ...inDoc('home', 'home', `drugo-${subject}`, 'other.'),
-    ...inDoc('home', 'home', undefined, 'services.'),
-    ...empty('home:person.photo', 'Vaša fotografija', 'home'),
-    ...inDoc('home', 'home', undefined, 'person.'),
-    ...inDoc('home', 'home', undefined, 'testimonials.'),
-    ...listOf(content, 'testimonials').flatMap(({ key }) => inDoc(key, 'home')),
-    ...inDoc('home', 'home', undefined, 'inquiry.'),
-    ...inDoc('interface', 'home'),
-    ...inDoc('stories-page', 'stories'),
-    ...listOf(content, 'stories').flatMap(({ key }) => inDoc(key, 'stories')),
-    ...listOf(content, 'pages').flatMap(({ key }) => inDoc(key, key)),
-    ...inDoc('site-settings', 'home'),
-    ...empty('site-settings:phone', 'Telefon', 'postavke'),
-    ...empty('site-settings:business.areas', 'Gdje radite', 'postavke'),
-  ]
+  const first = (collection: string) => listOf(content, collection)[0]?.id
+
+  return cms.blanks.flatMap((source): Blank[] => {
+    if ('empty' in source) {
+      const { empty: target, label, page } = source
+      const [doc, path] = target.split(':')
+      return at(content.draft[doc], path) ? [] : [{ target, label, page }]
+    }
+    if ('doc' in source)
+      return inDoc(source.doc, source.page, source.pick?.(first), source.only && `${source.only}.`)
+    const { collection, page } = source
+    const isPicked = cms.collections[collection].pick
+    return listOf(content, collection).flatMap(({ key, id }) =>
+      inDoc(key, page === 'own' ? key : page, isPicked ? String(id) : undefined),
+    )
+  })
 }

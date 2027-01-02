@@ -6,7 +6,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import { href } from '@/i18n/routes'
 import { businessData, places } from '@/lib/business'
-import { editable } from '@/lib/edit'
+import { editable } from '@/cms/protocol'
 import { SERVICE_PARAM, storyAnchor } from '@/lib/preview'
 import {
   getHome,

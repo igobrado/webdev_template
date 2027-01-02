@@ -60,7 +60,7 @@ Logo: `logo-svijetli.svg` na stranici, `logo.svg` na svijetloj podlozi (admin, p
 
 Gumbi za poziv prikazuju se samo kad je telefon upisan.
 
-**Admin** (`app/(payload)/custom.scss`, `components/admin/`): iste boje i font, gornja traka s tri kartice umjesto izbornika. Prototip: `design/mockups/prijedlog-laksi-cms.html`. Limeta je samo na glavnoj radnji. Nazivi opisuju mjesto na stranici, ne tehnički pojam. Na stranici koja se uređuje okvir se pojavi tek uz tekst pod pokazivačem; stalno su istaknuta samo prazna mjesta. Na mobitelu su objava i prazna mjesta na dnu.
+**Admin** (boje u `app/(payload)/custom.scss`, izgled u `cms/styles.scss`): iste boje i font, gornja traka s tri kartice umjesto izbornika. Prototip: `design/mockups/prijedlog-laksi-cms.html`. Limeta je samo na glavnoj radnji. Nazivi opisuju mjesto na stranici, ne tehnički pojam. Na stranici koja se uređuje okvir se pojavi tek uz tekst pod pokazivačem; stalno su istaknuta samo prazna mjesta. Na mobitelu su objava i prazna mjesta na dnu.
 
 ## 4. Pokret
 Novi odgovor i skica pojave se pomakom od 8 px (320 ms), boje gumba prijelazom od 150 ms. Sve ide istom krivuljom, `cubic-bezier(0.22, 1, 0.36, 1)`. Uz `prefers-reduced-motion` nema animacije.

@@ -1,12 +1,6 @@
 import { defaultLocale } from '@/i18n/config'
-import {
-  COLLECTIONS,
-  GLOBALS,
-  type Change,
-  type CollectionName,
-  type Content,
-  type Doc,
-} from './content'
+import { COLLECTIONS, GLOBALS, type Change, type Content, type Doc } from './content'
+import type { Schema } from '../schema'
 
 // REST pozivi ekrana za uređivanje. Sve se sprema kao skica; javno postaje tek kroz `publish`.
 
@@ -46,8 +40,8 @@ const urlOf = (doc: string): string => (doc.includes('/') ? doc : `globals/${doc
 const methodOf = (doc: string) => (doc.includes('/') ? 'PATCH' : 'POST')
 
 /** Sve što se na stranici može mijenjati, objavljeno i skica, na svim jezicima. */
-export async function loadContent(): Promise<Content> {
-  const content: Content = { live: {}, draft: {} }
+export async function loadContent(schema: Schema): Promise<Content> {
+  const content: Content = { schema, live: {}, draft: {} }
   await Promise.all([
     ...GLOBALS.map(async (slug) => {
       const [live, draft] = await Promise.all(
@@ -97,7 +91,7 @@ export const saveChanges = (changes: Change[]): Promise<unknown> => {
 }
 
 /** Nova stavka kao skica; vraća je na svim jezicima, kao `loadContent`. */
-export async function createDraft(collection: CollectionName, data: object): Promise<Doc> {
+export async function createDraft(collection: string, data: object): Promise<Doc> {
   const { doc } = await api<{ doc: Doc }>(
     collection,
     { locale: defaultLocale, draft: 'true' },
@@ -150,7 +144,7 @@ export async function loadPublished(): Promise<PastVersion[]> {
   const all = await Promise.all([
     ...GLOBALS.map(async (slug) =>
       (await api<{ docs: Version[] }>(`globals/${slug}/versions`, query)).docs.map((v) => ({
-        doc: slug as string,
+        doc: slug,
         at: Date.parse(v.createdAt),
         content: v.version,
       })),

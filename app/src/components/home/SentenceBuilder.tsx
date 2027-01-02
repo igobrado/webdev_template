@@ -1,8 +1,9 @@
 'use client'
 
-import { editable, editableAnswer } from '@/lib/edit'
+import { AddItem, ChoiceEditor } from '@/cms/page/EditControls'
+import { editable } from '@/cms/protocol'
+import { editableAnswer } from '@/lib/edit'
 import type { Home, Subject } from '@/payload-types'
-import { AddItem, DrawingEditor } from '../EditControls'
 import { Drawing } from './Drawing'
 import { useSentence } from './SentenceContext'
 
@@ -110,9 +111,9 @@ export function SentenceBuilder({ texts, subjects, editing }: Props) {
       </div>
       <div className="max-w-[520px] lg:max-w-none">
         {editing && !current.isOther ? (
-          <DrawingEditor doc={`services/${current.key}`}>
+          <ChoiceEditor target={`services/${current.key}:drawing`} label="Promijeni skicu">
             <Drawing name={current.drawing} />
-          </DrawingEditor>
+          </ChoiceEditor>
         ) : (
           <Drawing name={current.drawing} />
         )}

@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef } from 'react'
 
 import type { Locale } from '@/i18n/config'
-import { editable } from '@/lib/edit'
+import { editable } from '@/cms/protocol'
 import type { ContactState } from '@/lib/contact-schema'
 import { telHref } from '@/lib/phone'
 import { sentenceText } from '@/lib/sentences'

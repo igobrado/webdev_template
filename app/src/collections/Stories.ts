@@ -1,8 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated, authenticatedOrPublished } from '@/access'
-import { autosavedDrafts } from '@/fields/drafts'
-import { removedField } from '@/fields/removed'
+import { autosavedDrafts, removedField } from '@/cms/fields'
 import { longText, text } from '@/fields/text'
 import { livePreview, storyAnchor } from '@/lib/preview'
 import { revalidateAfterChange, revalidateAfterDelete } from '@/lib/revalidate'
@@ -14,7 +13,7 @@ export const Stories: CollectionConfig = {
     useAsTitle: 'title',
     group: false,
     hideAPIURL: true,
-    components: { views: { list: { Component: '@/components/admin/EntryList#StoryList' } } },
+    components: { views: { list: { Component: '@/components/admin/EntryLists#StoryList' } } },
     livePreview: livePreview(({ id }) => ({
       key: 'stories',
       section: id ? storyAnchor(id as number) : undefined,

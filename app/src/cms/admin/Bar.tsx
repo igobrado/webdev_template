@@ -4,7 +4,7 @@
 import Link from 'next/link'
 import type { MouseEvent, ReactNode } from 'react'
 
-import { inquiriesHref, settingsHref, siteHref } from './links'
+import { inquiriesHref, settingsHref, siteHref } from '../links'
 
 export type Tab = 'page' | 'inquiries' | 'settings'
 
@@ -25,9 +25,9 @@ type Props = {
 /** Gornja traka svih ekrana: tri stavke umjesto Payloadovog izbornika. */
 export function Bar({ active, newInquiries, onTab, children }: Props) {
   return (
-    <header className="gi-bar">
-      <img src="/znak.svg" alt="" className="gi-bar__logo" />
-      <nav aria-label="Glavni izbornik" className="gi-tabs">
+    <header className="cms-bar">
+      <img src="/znak.svg" alt="" className="cms-bar__logo" />
+      <nav aria-label="Glavni izbornik" className="cms-tabs">
         {TABS.filter(({ tab }) => tab !== 'inquiries' || newInquiries !== null).map(
           ({ tab, label, href }) => (
             <Link
@@ -38,7 +38,7 @@ export function Bar({ active, newInquiries, onTab, children }: Props) {
             >
               {label}
               {tab === 'inquiries' && Boolean(newInquiries) && (
-                <span className="gi-count">{newInquiries}</span>
+                <span className="cms-count">{newInquiries}</span>
               )}
             </Link>
           ),

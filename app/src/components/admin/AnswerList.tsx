@@ -1,6 +1,6 @@
 import type { UIFieldServerProps } from 'payload'
 
-import { isKept } from '@/fields/removed'
+import { isKept } from '@/cms/fields'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import { buildSentences, sentenceText } from '@/lib/sentences'
 import { AnswerButton } from './AnswerButton'

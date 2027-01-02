@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { getDictionary } from '@/i18n'
 import { htmlLang, type Locale } from '@/i18n/config'
 import { homeSection, href } from '@/i18n/routes'
-import { editable } from '@/lib/edit'
+import { editable } from '@/cms/protocol'
 import { telHref } from '@/lib/phone'
 import {
   getInterface,

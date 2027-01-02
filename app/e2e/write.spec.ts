@@ -57,6 +57,8 @@ const addService = async (page: Page) => {
 
 /** Obriše i upiše tekst kao korisnik, tipkovnicom. */
 const write = async (page: Page, text: ReturnType<Page['locator']>, value: string) => {
+  // prije hidracije klik još ne otvara pisanje
+  await expect(text).toHaveAttribute('contenteditable')
   await text.click()
   await expect(text).toBeFocused()
   await page.keyboard.press('ControlOrMeta+A')
@@ -207,6 +209,8 @@ test('rečenica se dodaje, premješta i briše na stranici, a posjetitelj to vid
     const site = siteOf(page)
     const group = site.locator('#usluge').locator('li, section, div', { hasText: `riječ ${stamp}` })
     const add = group.getByRole('button', { name: '+ Dodaj rečenicu' }).last()
+    // prije hidracije gumb se vidi, ali još ne radi
+    await expect(site.locator('[contenteditable]').first()).toBeVisible()
     await add.click()
     await expect.poll(async () => (await own('&draft=true')).length).toBe(2)
     const added = (await own('&draft=true')).find(({ id }) => id !== service)!.id
@@ -279,6 +283,7 @@ test('priča i fotografija dodaju se na stranici, a promjena se može poništiti
   try {
     await page.goto('/admin/uredi?stranica=stories')
     const site = siteOf(page)
+    await expect(site.locator('[contenteditable]').first()).toBeVisible()
     await site.locator(`[data-photo="${key}:photo"]`).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel('Što je na slici?').fill(`Slika ${stamp}`)
@@ -419,4 +424,27 @@ test('starija verzija vraća se iz povijesti kao skica', async ({ page }) => {
   } finally {
     await remove()
   }
+})
+
+test('izbornik gore otvara svaku stranicu, i nakon promjene jezika', async ({ page }) => {
+  await openAdmin(page)
+  const site = siteOf(page)
+  const select = page.getByLabel('Stranica koju uređujete')
+  const title = site.getByRole('heading', { level: 1 })
+  await expect(site.locator('[contenteditable]').first()).toBeVisible()
+  for (const [name, heading] of [
+    ['Priče s terena', 'Priče s terena'],
+    ['Impressum', 'Impressum'],
+    ['Usluga: Parcelacijski elaborat', 'Parcelacija zemljišta'],
+  ]) {
+    await select.selectOption({ label: name })
+    await expect(select.locator('option:checked')).toHaveText(name)
+    await expect(title).toHaveText(heading)
+  }
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await expect(site.locator('html')).toHaveAttribute('lang', 'en')
+  await select.selectOption({ label: 'Impressum' })
+  await expect(title).toHaveText('Imprint')
+  await select.selectOption({ label: 'Početna' })
+  await expect(site.locator('#usluge')).toBeVisible()
 })

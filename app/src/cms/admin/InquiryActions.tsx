@@ -4,8 +4,8 @@ import { toast } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
 
-import { inquiriesHref } from './links'
-import { api, erase } from './page-drafts'
+import { inquiriesHref } from '../links'
+import { api, erase } from './api'
 
 export function InquiryActions({ id, isNew }: { id: number; isNew: boolean }) {
   const router = useRouter()
@@ -26,7 +26,7 @@ export function InquiryActions({ id, isNew }: { id: number; isNew: boolean }) {
     <>
       <button
         type="button"
-        className="gi-action"
+        className="cms-action"
         disabled={isPending}
         onClick={() =>
           run(() =>
@@ -42,7 +42,7 @@ export function InquiryActions({ id, isNew }: { id: number; isNew: boolean }) {
       </button>
       <button
         type="button"
-        className="gi-action"
+        className="cms-action"
         disabled={isPending}
         onClick={() => {
           if (!confirm('Obrisati ovaj upit zauvijek? To se ne može vratiti.')) return

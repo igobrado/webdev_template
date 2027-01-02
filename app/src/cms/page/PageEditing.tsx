@@ -3,7 +3,14 @@
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
-import { BLANK, readEditable, shownText, type EditorMessage, type PageMessage } from '@/lib/edit'
+import {
+  BLANK,
+  readEditable,
+  shownText,
+  type EditorMessage,
+  type PageMessage,
+  type Shapes,
+} from '../protocol'
 
 const SELECTOR = '[data-edit]'
 
@@ -69,10 +76,10 @@ const writingIn = (): HTMLElement | null =>
   document.hasFocus() ? (document.activeElement?.closest<HTMLElement>(SELECTOR) ?? null) : null
 
 /**
- * Pisanje izravno po stranici (ekran admin/PageEditor je oko ovog okvira i sprema). React ne zna za upisano, pa se
+ * Pisanje izravno po stranici (ekran admin/PageEditor.tsx je oko ovog okvira i sprema). React ne zna za upisano, pa se
  * upisani tekst pamti ovdje i vraća kad god React ponovno nacrta isto polje.
  */
-export function PageEditing() {
+export function PageEditing({ shapes }: { shapes?: Shapes }) {
   const router = useRouter()
 
   useEffect(() => {
@@ -89,7 +96,7 @@ export function PageEditing() {
         const value = typed.get(element.dataset.edit!)
         // prazno se ne vraća: prazan prijevod na stranici pada na hrvatski
         if (!value || element === active) continue
-        const shown = shownText(element, value)
+        const shown = shownText(element, value, shapes)
         if (element.textContent !== shown) element.textContent = shown
       }
       highlightBlanks()
@@ -105,12 +112,12 @@ export function PageEditing() {
       const element = (target as Element).closest<HTMLElement>(SELECTOR)
       if (!element) return
       turn += 1
-      before = readEditable(element)
+      before = readEditable(element, shapes)
     }
     const onInput = ({ target }: Event) => {
       const element = (target as Element).closest<HTMLElement>(SELECTOR)
       if (!element) return
-      const value = readEditable(element)
+      const value = readEditable(element, shapes)
       // preglednik u praznom polju ostavi <br>, pa se ne bi vidio nagovještaj
       if (!value && !element.textContent) element.replaceChildren()
       typed.set(element.dataset.edit!, value)
@@ -231,7 +238,7 @@ export function PageEditing() {
       observer.disconnect()
       listeners.abort()
     }
-  }, [router])
+  }, [router, shapes])
 
   return (
     <style>{`

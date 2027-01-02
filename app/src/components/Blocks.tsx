@@ -6,7 +6,7 @@ import {
 
 import type { Locale } from '@/i18n/config'
 import { homeSection } from '@/i18n/routes'
-import { editable } from '@/lib/edit'
+import { editable } from '@/cms/protocol'
 import { getInterface } from '@/lib/queries'
 import type { ContactCtaBlock, FeaturesBlock, Page, TextBlock } from '@/payload-types'
 import { ButtonLink } from './Button'

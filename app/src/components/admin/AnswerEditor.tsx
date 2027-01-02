@@ -3,7 +3,8 @@
 import { useDocumentDrawer, useDocumentInfo, useEditDepth } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 
-import { EDIT_ANSWER_EVENT, type EditAnswerMessage, type PickSentenceMessage } from '@/lib/preview'
+import type { PickMessage } from '@/cms/protocol'
+import { EDIT_ANSWER_EVENT, type EditAnswerMessage } from '@/lib/preview'
 
 type Target = { id: number; field?: string }
 
@@ -36,7 +37,7 @@ export function AnswerEditor() {
     if (nested) return
 
     const edit = ({ key, field }: Omit<EditAnswerMessage, 'type'>) => {
-      const message: PickSentenceMessage = { type: 'cms-pick', key }
+      const message: PickMessage = { type: 'cms-pick', key }
       document
         .querySelector<HTMLIFrameElement>('#live-preview-iframe')
         ?.contentWindow?.postMessage(message, location.origin)

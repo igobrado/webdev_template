@@ -4,7 +4,7 @@ Status: `todo` → `in-progress` → `done`. Brojevi taskova su jedinstveni kroz
 
 | Faza | Mapa | Taskovi | Sadržaj | Status |
 |---|---|---|---|---|
-| 1 | [01-recenica](01-recenica/00-INDEX.md) | 01–08 | Stranica po prijedlogu 1 i CMS za sve tekstove | in-progress |
+| 1 | [01-recenica](01-recenica/00-INDEX.md) | 01–09 | Stranica po prijedlogu 1 i CMS za sve tekstove | in-progress |
 
 ## Kako radi
 - Faza je mapa `NN-ime/` s `00-INDEX.md` (popis taskova, bilješke, odstupanja) i jednim fileom po tasku.

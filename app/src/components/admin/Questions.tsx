@@ -2,12 +2,12 @@ import { Gutter, SetStepNav } from '@payloadcms/ui'
 import Link from 'next/link'
 import type { ListViewServerProps } from 'payload'
 
-import { isKept } from '@/fields/removed'
+import { isKept } from '@/cms/fields'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import { buildSentences, sentenceText } from '@/lib/sentences'
 import { HomeTabLink } from './HomeTabLink'
 import { servicesHref, subjectsHref } from './links'
-import { MoveButtons, type Movable } from './MoveButtons'
+import { MoveButtons, type Movable } from '@/cms/admin/MoveButtons'
 
 // redoslijed kartica u globals/Home.ts
 const HERO_TAB = 0
@@ -32,26 +32,26 @@ export async function Questions({ payload, user, locale }: ListViewServerProps) 
     doc && { id: doc.id, key: doc._order }
 
   return (
-    <Gutter className="gi-dash">
+    <Gutter className="cms-dash">
       <SetStepNav nav={[{ label: 'Pitanja i odgovori' }]} />
-      <header className="gi-dash__head">
+      <header className="cms-dash__head">
         <h1>Pitanja i odgovori</h1>
-        <Link href={`${subjectsHref}/create`} className="gi-button">
+        <Link href={`${subjectsHref}/create`} className="cms-button">
           Novi izbor
         </Link>
       </header>
-      <p className="gi-questions__intro">
+      <p className="cms-groups__intro">
         Posjetitelj prvo odabere <strong>{home.hero?.subjectLabel}</strong>, zatim{' '}
         <strong>{home.hero?.situationLabel}</strong> i dobije odgovor. Kliknite rečenicu da
         promijenite nju ili odgovor.{' '}
         <HomeTabLink tab={HERO_TAB}>Promijenite ova dva pitanja</HomeTabLink>
       </p>
 
-      <div className="gi-questions">
+      <div className="cms-groups">
         {subjects.docs.map((subject, index) => {
           const own = sentences.filter((s) => s.subjectId === subject.id && !s.isOther)
           return (
-            <section key={subject.id} className="gi-question">
+            <section key={subject.id} className="cms-group">
               <header>
                 <h2>
                   {home.hero?.start} <mark>{subject.word}</mark> …
@@ -70,7 +70,7 @@ export async function Questions({ payload, user, locale }: ListViewServerProps) 
                   const doc = byId.get(sentence.key)
                   if (!doc) return null
                   return (
-                    <li key={sentence.key} className="gi-question__row">
+                    <li key={sentence.key} className="cms-group__row">
                       <Link href={`${servicesHref}/${doc.id}`}>
                         <strong>{sentence.ending ? sentenceText(sentence) : 'Nedovršeno'}</strong>
                         <span>
@@ -91,7 +91,7 @@ export async function Questions({ payload, user, locale }: ListViewServerProps) 
               </ul>
               <Link
                 href={`${servicesHref}/create?pocetak=${subject.id}`}
-                className="gi-question__add"
+                className="cms-group__add"
               >
                 + Dodaj rečenicu
               </Link>
@@ -100,13 +100,13 @@ export async function Questions({ payload, user, locale }: ListViewServerProps) 
         })}
 
         {unfinished.length > 0 && (
-          <section className="gi-question">
+          <section className="cms-group">
             <header>
               <h2>Nedovršeno</h2>
             </header>
             <ul>
               {unfinished.map((doc) => (
-                <li key={doc.id} className="gi-question__row">
+                <li key={doc.id} className="cms-group__row">
                   <Link href={`${servicesHref}/${doc.id}`}>
                     <strong>{doc.title || doc.button || 'Prazna rečenica'}</strong>
                     <span>Nije odabrano što posjetitelj ima, pa se ne vidi na stranici</span>
@@ -117,12 +117,12 @@ export async function Questions({ payload, user, locale }: ListViewServerProps) 
           </section>
         )}
 
-        <section className="gi-question">
+        <section className="cms-group">
           <header>
             <h2>{home.other?.button}</h2>
           </header>
           <ul>
-            <li className="gi-question__row">
+            <li className="cms-group__row">
               <HomeTabLink tab={OTHER_TAB}>
                 <strong>{home.other?.title}</strong>
                 <span>Zajednički odgovor; zadnji gumb kod svakog izbora</span>

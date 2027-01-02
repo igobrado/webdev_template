@@ -3,11 +3,11 @@
 import Link from 'next/link'
 import { useEffect, useRef, type MouseEvent } from 'react'
 
+import { cms } from '@/cms.config'
 import type { Locale } from '@/i18n/config'
-import { read, type Change, type Content } from './content'
+import { fieldOf, read, type Change, type Content } from './content'
 import { HistoryPanel } from './HistoryPanel'
-import { formLinks } from './links'
-import { SETTINGS, type SettingField } from './settings'
+import type { SettingField } from '../config'
 import { UsersPanel } from './UsersPanel'
 
 const OTHER = [
@@ -15,7 +15,7 @@ const OTHER = [
   { key: 'korisnici', title: 'Korisnici', hint: 'Računi, lozinka i odjava' },
   { key: 'obrasci', title: 'Svi obrasci', hint: 'Za ono što se rijetko mijenja' },
 ]
-const SECTIONS = [...SETTINGS, ...OTHER]
+const SECTIONS = [...cms.settings, ...OTHER]
 
 type Props = {
   content: Content
@@ -44,8 +44,8 @@ export function SettingsPanel(props: Props) {
   }, [focus])
 
   return (
-    <div className={`gi-panes ${section ? 'gi-panes--open' : ''}`}>
-      <nav aria-label="Dijelovi postavki" className="gi-panes__list">
+    <div className={`cms-panes ${section ? 'cms-panes--open' : ''}`}>
+      <nav aria-label="Dijelovi postavki" className="cms-panes__list">
         {SECTIONS.map(({ key, title, hint }) => (
           <button
             key={key}
@@ -58,14 +58,19 @@ export function SettingsPanel(props: Props) {
           </button>
         ))}
       </nav>
-      <section className="gi-panes__main" aria-labelledby="gi-settings">
-        <button type="button" className="gi-action gi-panes__back" onClick={() => onSection(null)}>
+      <section className="cms-panes__main" aria-labelledby="cms-settings">
+        <button
+          type="button"
+          className="cms-action cms-panes__back"
+          onClick={() => onSection(null)}
+        >
           Natrag
         </button>
-        <h1 id="gi-settings">{active.title}</h1>
-        <p className="gi-panes__hint">{active.hint}</p>
-        {fields.map(({ target, label, help, placeholder, lines, type = 'text', shared }) => {
+        <h1 id="cms-settings">{active.title}</h1>
+        <p className="cms-panes__hint">{active.hint}</p>
+        {fields.map(({ target, label, help, placeholder, lines, type = 'text' }) => {
           const [doc, path] = target.split(':')
+          const isTranslated = fieldOf(content, doc, path)?.localized
           const common = {
             id: `postavka-${target}`,
             value: String(read(content.draft[doc], path, locale) ?? ''),
@@ -75,15 +80,15 @@ export function SettingsPanel(props: Props) {
             onChange: ({ target: input }: { target: { value: string } }) =>
               onEdit(
                 // prazan e-mail nije ispravna adresa, a prazno polje jest
-                { locale, doc, path, value: shared ? input.value || null : input.value },
+                { locale, doc, path, value: isTranslated ? input.value : input.value || null },
                 turn.current,
               ),
           }
           return (
-            <div key={target} className="gi-field">
+            <div key={target} className="cms-field">
               <label htmlFor={common.id}>
                 {label}
-                {!shared && locale !== 'hr' && ' (engleski)'}
+                {isTranslated && locale !== 'hr' && ' (engleski)'}
               </label>
               {lines ? <textarea rows={3} {...common} /> : <input type={type} {...common} />}
               {help && <small id={`pomoc-${target}`}>{help}</small>}
@@ -93,8 +98,8 @@ export function SettingsPanel(props: Props) {
         {active.key === 'povijest' && <HistoryPanel content={content} onRestore={onRestore} />}
         {active.key === 'korisnici' && <UsersPanel onLeave={onLeave} />}
         {active.key === 'obrasci' && (
-          <ul className="gi-rows">
-            {formLinks.map(({ href, label, hint }) => (
+          <ul className="cms-rows">
+            {cms.forms.map(({ href, label, hint }) => (
               <li key={href}>
                 <Link href={href} onClick={(event) => onLeave(event, href)}>
                   <strong>{label}</strong>

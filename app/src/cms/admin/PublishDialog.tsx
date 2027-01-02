@@ -54,14 +54,14 @@ export function PublishDialog(props: Props) {
     own.length > 0 && (
       <section>
         {title && <h3>{title}</h3>}
-        <ul className="gi-changes">
+        <ul className="cms-changes">
           {own.map((doc) => {
             const { updatedAt } = content.draft[doc]
             const items = changes.filter((change) => change.doc === doc)
             return (
               <li key={doc}>
                 {items.map(({ label, detail, undo }, i) => (
-                  <div key={`${label}-${i}`} className="gi-changes__item">
+                  <div key={`${label}-${i}`} className="cms-changes__item">
                     {i === 0 ? (
                       <input
                         type="checkbox"
@@ -109,7 +109,7 @@ export function PublishDialog(props: Props) {
         changes.length > 0 && (
           <button
             type="button"
-            className="gi-action gi-action--main"
+            className="cms-action cms-action--main"
             disabled={isBusy || chosen.length === 0}
             onClick={() => void publish()}
           >
@@ -131,14 +131,14 @@ export function PublishDialog(props: Props) {
         docs.filter((doc) => !mine.has(doc)),
       )}
       {changes.length > 0 && blankCount > 0 && (
-        <p className="gi-dialog__hint">
+        <p className="cms-dialog__hint">
           Na stranici je još {blankCount}{' '}
           {plural(blankCount, 'prazno mjesto', 'prazna mjesta', 'praznih mjesta')}. Možete objaviti
           i dopuniti poslije.
         </p>
       )}
       {errors.length > 0 && (
-        <div role="alert" className="gi-dialog__error">
+        <div role="alert" className="cms-dialog__error">
           {errors.map((message) => (
             <p key={message}>{message}</p>
           ))}

@@ -1,11 +1,9 @@
 import type { LivePreviewConfig } from 'payload'
 
+import { PREVIEW_PARAM } from '@/cms/protocol'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import { href, type RouteKey } from '@/i18n/routes'
 
-/** Parametar kojim admin traži skicu; `proxy.ts` ga prosljeđuje kao header, a vrijedi samo uz prijavu. */
-export const PREVIEW_PARAM = 'preview'
-export const PREVIEW_HEADER = 'x-preview'
 /** Usluga koja je na početnoj odmah odabrana. */
 export const SERVICE_PARAM = 'usluga'
 
@@ -36,9 +34,6 @@ export const PREVIEW_FIELD_EVENT = 'cms-field'
 
 /** Pregled → admin: posjetitelj pregleda kliknuo je tekst odgovora. */
 export type EditAnswerMessage = { type: 'cms-edit-answer'; key: string; field?: string }
-
-/** Admin → pregled: prikaži ovu rečenicu. */
-export type PickSentenceMessage = { type: 'cms-pick'; key: string }
 
 /** Isti zahtjev za uređivanje, ali s popisa u samom adminu. */
 export const EDIT_ANSWER_EVENT = 'cms-edit-answer'

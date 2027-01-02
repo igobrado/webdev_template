@@ -1,6 +1,7 @@
 'use client'
 
-import { editable, editableAnswer } from '@/lib/edit'
+import { editable } from '@/cms/protocol'
+import { editableAnswer } from '@/lib/edit'
 import { lowerFirst } from '@/lib/sentences'
 import type { Home } from '@/payload-types'
 import { ButtonLink } from '../Button'

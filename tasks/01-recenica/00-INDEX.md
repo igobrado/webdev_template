@@ -12,6 +12,7 @@ Stranica po prijedlogu 1, na kojoj vlasnik sam uređuje svaki tekst.
 | 06 | [Paleta Prsluk](06-paleta-prsluk.md) | 05 | done |
 | 07 | [Piši po stranici](07-pisi-po-stranici.md) | 01 | done |
 | 08 | [Stranica je CMS](08-stranica-je-cms.md) | 07 | done |
+| 09 | [CMS odvojen od projekta](09-cms-odvojen.md) | 08 | done |
 
 ## Bilješke
 - **01:** što još nedostaje na stranici pokazuje vodič „Prazna mjesta” u adminu

@@ -138,11 +138,11 @@ test('ekrani admina su pristupačni i stanu na mobitel', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto(`/admin/${path}`)
     if (path === 'uredi') await expect(ready).toBeVisible()
-    await expect(page.locator('.gi-app, .gi-inbox')).toBeVisible()
+    await expect(page.locator('.cms-app, .cms-inbox')).toBeVisible()
     // okvir je sama stranica i ima svoj test
     const { violations } = await new AxeBuilder({ page })
-      .include('.gi-bar')
-      .include('.gi-app, .gi-inbox')
+      .include('.cms-bar')
+      .include('.cms-app, .cms-inbox')
       .exclude('iframe')
       .analyze()
     expect(violations.map(({ id, nodes }) => [id, nodes[0].html])).toEqual([])
@@ -207,7 +207,7 @@ test('nova rečenica se upisuje kao rečenica, a gumb nastaje sam', async ({ pag
   await openAdmin(page)
   const situation = `proba ${Date.now()}`
   await page.goto('/admin/collections/services')
-  const house = page.locator('.gi-question', { hasText: 'Imam kuću' })
+  const house = page.locator('.cms-group', { hasText: 'Imam kuću' })
   await house.getByRole('link', { name: 'Dodaj rečenicu' }).click()
   await expect(page.getByLabel('Što posjetitelj ima')).toHaveValue(/\d+/)
   await page.getByLabel('Veznik').selectOption(', a ')
@@ -234,7 +234,7 @@ test('nova rečenica se upisuje kao rečenica, a gumb nastaje sam', async ({ pag
 
     // strelica mijenja redoslijed i na stranici
     await page.goto('/admin/collections/services')
-    const rows = house.locator('.gi-question__row')
+    const rows = house.locator('.cms-group__row')
     await expect(rows.last()).toContainText(situation)
     await rows
       .last()

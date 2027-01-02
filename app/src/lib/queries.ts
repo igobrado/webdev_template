@@ -3,11 +3,10 @@ import { headers } from 'next/headers'
 import { cache } from 'react'
 
 import type { Locale } from '@/i18n/config'
-import { isKept } from '@/fields/removed'
+import { isKept } from '@/cms/fields'
 import type { User } from '@/payload-types'
-import { EDIT_HEADER } from './edit'
+import { EDIT_HEADER, PREVIEW_HEADER } from '@/cms/protocol'
 import { getPayloadClient } from './payload'
-import { PREVIEW_HEADER } from './preview'
 import { CONTENT_TAG } from './revalidate'
 
 /** Prava i verzija s kojima se čita: javnost vidi objavljeno, prijavljeni urednik u pregledu i skicu. */

@@ -1,9 +1,10 @@
 'use client'
 
-import { editable, editableAnswer } from '@/lib/edit'
+import { editable } from '@/cms/protocol'
+import { editableAnswer } from '@/lib/edit'
 import { SERVICE_PARAM } from '@/lib/preview'
 import { endingText } from '@/lib/sentences'
-import { AddItem, ItemTools } from '../EditControls'
+import { AddItem, ItemTools } from '@/cms/page/EditControls'
 import { useSentence } from './SentenceContext'
 
 type Props = {

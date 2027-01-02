@@ -8,6 +8,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { cmsPlugin } from './cms/plugin'
 import { Inquiries } from './collections/Inquiries'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
@@ -48,12 +49,6 @@ const config = buildConfig({
     components: {
       providers: ['@/components/admin/Font#Font', '@/components/admin/PreviewFollow#PreviewFollow'],
       graphics: { Logo: '@/components/admin/Brand#Logo', Icon: '@/components/admin/Brand#Icon' },
-      // vlastita gornja traka umjesto Payloadovog bočnog izbornika
-      Nav: '@/components/admin/Nothing#Nothing',
-      header: ['@/components/admin/FormBar#FormBar'],
-      views: {
-        write: { Component: '@/components/admin/PageEditView#PageEditView', path: '/uredi' },
-      },
     },
   },
   // jezici sadržaja; isti kodovi kao u i18n/config.ts
@@ -105,6 +100,7 @@ const config = buildConfig({
   },
   sharp,
   plugins: [
+    cmsPlugin,
     seoPlugin({
       collections: ['pages'],
       uploadsCollection: 'media',

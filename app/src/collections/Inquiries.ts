@@ -13,7 +13,7 @@ export const Inquiries: CollectionConfig = {
     defaultColumns: ['contact', 'sentence', 'place', 'status', 'createdAt'],
     description: 'Upiti poslani s obrasca na stranici. Kad odgovorite, promijenite status.',
     hidden: ({ user }) => !isOwnerUser(user),
-    components: { views: { list: { Component: '@/components/admin/Inbox#Inbox' } } },
+    components: { views: { list: { Component: '@/cms/admin/Inbox#Inbox' } } },
   },
   defaultSort: '-createdAt',
   access: { read: isOwner, create: isOwner, update: isOwner, delete: isOwner },

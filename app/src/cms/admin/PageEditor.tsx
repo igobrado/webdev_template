@@ -5,15 +5,23 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 
 import { defaultLocale, locales, type Locale } from '@/i18n/config'
+import { cms } from '@/cms.config'
 import { href } from '@/i18n/routes'
-import { EDIT_PARAM, type EditAct, type EditorMessage, type PageMessage } from '@/lib/edit'
-import { PREVIEW_PARAM, type PickSentenceMessage } from '@/lib/preview'
+import {
+  EDIT_PARAM,
+  PREVIEW_PARAM,
+  type EditAct,
+  type EditorMessage,
+  type PageMessage,
+} from '../protocol'
 import { Bar, type Tab } from './Bar'
+import { ChoiceDialog } from './ChoiceDialog'
 import {
   applyChanges,
   blanks,
   COLLECTIONS,
   differences,
+  fieldOf,
   inverse,
   lastOrder,
   listOf,
@@ -26,26 +34,23 @@ import {
   type Change,
   type Content,
 } from './content'
-import { DrawingDialog } from './DrawingDialog'
-import { settingsHref, siteHref } from './links'
-import { createDraft, erase, loadContent, publish, saveChanges } from './page-drafts'
+import { settingsHref, siteHref } from '../links'
+import { createDraft, erase, loadContent, publish, saveChanges } from './api'
 import { PhotoDialog } from './PhotoDialog'
 import { plural } from './plural'
 import { PublishDialog } from './PublishDialog'
-import { SETTINGS, SETTING_TARGETS } from './settings'
 import { SettingsPanel } from './SettingsPanel'
-import { isTemplate, TEMPLATES } from './templates'
+import type { Schema } from '../schema'
 
 const SAVE_AFTER_MS = 600
-const MINE_KEY = 'gi-moje-izmjene'
+const MINE_KEY = 'cms-moje-izmjene'
 
 /** Tekst se vraća na isto mjesto na stranici, ostalo kao izmjene polja. */
 type Undo = { turn?: string } & (
   { target: string; locale: Locale; before: string } | { changes: Change[] }
 )
 
-type Open =
-  { kind: 'publish' } | { kind: 'photo'; target: string } | { kind: 'drawing'; doc: string }
+type Open = { kind: 'publish' } | { kind: 'photo' | 'choose'; doc: string; path: string }
 
 const keyOf = ({ locale, doc, path }: Change) => `${locale}|${doc}|${path}`
 
@@ -77,33 +82,38 @@ function rememberMine(mine: Set<string>) {
 
 type EditorPage = { key: string; label: string; src: Record<Locale, string> }
 
-/** Sve stranice koje posjetitelj može otvoriti; nova usluga dobiva svoju tek objavom. */
+/** Sve stranice koje posjetitelj može otvoriti; dokument bez adrese još nema svoju. */
 function pagesOf(content: Content): EditorPage[] {
   const sources = (path: (locale: Locale) => string) =>
     Object.fromEntries(
       locales.map((locale) => [locale, `${path(locale)}?${PREVIEW_PARAM}=1&${EDIT_PARAM}=1`]),
     ) as Record<Locale, string>
-  const own = (collection: 'pages' | 'services', route: 'page' | 'service', prefix: string) =>
-    listOf(content, collection).flatMap(({ key, doc }) => {
+  return cms.pages.flatMap((page): EditorPage[] => {
+    if ('key' in page) {
+      const { key, label, route } = page
+      return [{ key, label, src: sources((locale) => href(locale, route)) }]
+    }
+    const { collection, route, prefix = '' } = page
+    return listOf(content, collection).flatMap(({ key, doc }) => {
       const slug = textOf(doc, 'slug')
       if (!slug) return []
       const src = sources((locale) =>
         href(locale, route, { slug: textOf(doc, 'slug', locale) || slug }),
       )
-      return [{ key, label: prefix + textOf(doc, 'title'), src }]
+      return [{ key, label: prefix + nameOf(content, key), src }]
     })
-  return [
-    { key: 'home', label: 'Početna', src: sources((locale) => href(locale, 'home')) },
-    { key: 'stories', label: 'Priče s terena', src: sources((locale) => href(locale, 'stories')) },
-    ...own('pages', 'page', ''),
-    ...own('services', 'service', 'Usluga: '),
-  ]
+  })
 }
 
-type Props = { initialPage: string; initialTab: 'page' | 'settings'; newInquiries: number | null }
+type Props = {
+  schema: Schema
+  initialPage: string
+  initialTab: 'page' | 'settings'
+  newInquiries: number | null
+}
 
 /** Cijeli admin u jednom ekranu: stranica na kojoj se piše i postavke. Sve se samo sprema kao skica. */
-export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
+export function PageEditor({ schema, initialPage, initialTab, newInquiries }: Props) {
   const [content, setContent] = useState<Content | null>(null)
   const [tab, setTab] = useState(initialTab)
   const [pageKey, setPageKey] = useState(initialPage)
@@ -128,7 +138,7 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
   /** što se šalje stranici čim se učita */
   const wanted = useRef<Blank | null>(null)
 
-  const post = (message: EditorMessage | PickSentenceMessage) =>
+  const post = (message: EditorMessage) =>
     frame.current?.contentWindow?.postMessage(message, location.origin)
 
   const replace = useCallback((next: Content) => {
@@ -146,19 +156,25 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
   }, [])
 
   const load = useCallback(async () => {
-    const next = await loadContent()
+    const next = await loadContent(schema)
     replace(next)
     return next
-  }, [replace])
+  }, [replace, schema])
 
   useEffect(() => {
-    loadContent()
+    // zakašnjeli odgovor napuštenog ekrana ne smije pregaziti novije izmjene
+    let isOpen = true
+    loadContent(schema)
       .then((next) => {
+        if (!isOpen) return
         replace(next)
         setMine(new Set(rememberedMine()))
       })
-      .catch((reason: Error) => setError(reason.message))
-  }, [replace])
+      .catch((reason: Error) => isOpen && setError(reason.message))
+    return () => {
+      isOpen = false
+    }
+  }, [replace, schema])
 
   const flush = useCallback((): Promise<boolean> => {
     clearTimeout(timer.current)
@@ -225,7 +241,7 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
     post({ type: 'edit-set', target, value })
   }, [undo, edit])
 
-  /** Pokaže tekst na otvorenoj stranici; usluga mora biti odabrana da joj se odgovor vidi. */
+  /** Pokaže tekst na otvorenoj stranici; `pick` je stavka koja prvo mora biti odabrana. */
   const show = useCallback(({ target, token, pick }: Blank) => {
     if (pick) post({ type: 'cms-pick', key: pick })
     post({ type: 'edit-goto', target, blank: token })
@@ -235,8 +251,10 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
     async (name: EditAct, target: string) => {
       const current = latest.current
       if (!current) return
-      if (name === 'photo') return setOpen({ kind: 'photo', target })
-      if (name === 'drawing') return setOpen({ kind: 'drawing', doc: target })
+      if (name === 'photo' || name === 'choose') {
+        const [doc, path] = target.split(':')
+        return setOpen({ kind: name, doc, path })
+      }
       if (name === 'up' || name === 'down') {
         const change = moved(current, target, name === 'up' ? -1 : 1)
         if (change) editWithUndo([change])
@@ -248,22 +266,23 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
         return
       }
       const [collection, parent] = target.split('/')
-      if (!isTemplate(collection)) return
-      const { data, focus: field } = TEMPLATES[collection]
+      const { template, group, pick: isPicked } = cms.collections[collection] ?? {}
+      if (!template) return
+      const { data, focus: field } = template
       try {
         const doc = await createDraft(collection, {
           ...data,
           _order: lastOrder(current, collection),
-          ...(parent && { subject: Number(parent) }),
+          ...(group && parent && { [group]: Number(parent) }),
         })
         const key = `${collection}/${doc.id}`
-        const { live, draft } = latest.current!
-        replace({ live, draft: { ...draft, [key]: doc } })
+        const now = latest.current!
+        replace({ ...now, draft: { ...now.draft, [key]: doc } })
         changeMine((set) => set.add(key))
         remember({ changes: [{ locale: defaultLocale, doc: key, path: 'removed', value: true }] })
         post({ type: 'edit-saved' })
         const token = String(read(doc, field, defaultLocale)).match(/\[.+?\]/)?.[0]
-        const pick = collection === 'services' ? String(doc.id) : undefined
+        const pick = isPicked ? String(doc.id) : undefined
         show({ target: `${key}:${field}`, token, pick, label: '', page: '' })
       } catch (reason) {
         toast.error((reason as Error).message)
@@ -306,7 +325,7 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
 
   const pages = useMemo(() => (content ? pagesOf(content) : []), [content])
   const changes = useMemo(() => (content ? differences(content) : []), [content])
-  const todo = useMemo(() => (content ? blanks(content, SETTING_TARGETS) : []), [content])
+  const todo = useMemo(() => (content ? blanks(content) : []), [content])
   const page = pages.find(({ key }) => key === pageKey) ?? pages[0]
   const own = changes.filter(({ doc }) => mine.has(doc)).length
 
@@ -345,7 +364,7 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
   /** Od jednog praznog mjesta do drugog; upisano nestane s popisa, pa je sljedeće na istom broju. */
   const next = async () => {
     if (!(await flush())) return
-    const list = blanks(latest.current!, SETTING_TARGETS)
+    const list = blanks(latest.current!)
     if (list.length === 0) return
     const idOf = ({ target, token }: Blank) => `${target}|${token}`
     const last = blank?.index ?? -1
@@ -355,7 +374,7 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
     setBlank({ index, id: idOf(item) })
     if (item.page === 'postavke') {
       setSection(
-        SETTINGS.find(({ fields }) => fields.some(({ target }) => target === item.target))!.key,
+        cms.settings.find(({ fields }) => fields.some(({ target }) => target === item.target))!.key,
       )
       openTab('settings')
       setFocus(item.target)
@@ -373,8 +392,8 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
   const publishDocs = async (docs: string[]): Promise<string[]> => {
     const { live, draft } = latest.current!
     const failed: string[] = []
-    const rank = (doc: string) => COLLECTIONS.findIndex((name) => doc.startsWith(`${name}/`))
-    // rečenica treba objavljen početak; briše se na kraju
+    const rank = (doc: string) => COLLECTIONS.indexOf(doc.split('/')[0])
+    // prvo ono na što drugi pokazuju; briše se na kraju
     const ordered = [...docs].sort(
       (a, b) =>
         Number(Boolean(draft[a].removed)) - Number(Boolean(draft[b].removed)) || rank(a) - rank(b),
@@ -421,6 +440,11 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
     toast.success('Starija verzija je vraćena kao skica. Javna je kad je objavite.')
   }
 
+  const pick = ({ doc, path }: { doc: string; path: string }, value: unknown) => {
+    editWithUndo([{ locale: defaultLocale, doc, path, value }])
+    setOpen(null)
+  }
+
   const active = blank && todo[blank.index]
   const count = todo.length
   const publishLabel =
@@ -431,14 +455,18 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
         : 'Sve je objavljeno'
 
   return (
-    <div className="gi-app">
+    <div className="cms-app">
       <Bar active={tab} newInquiries={newInquiries} onTab={onTab}>
-        <div className="gi-context">
+        <div className="cms-context">
           {tab === 'page' && (
             <select
               aria-label="Stranica koju uređujete"
               value={page?.key}
-              onChange={({ target }) => void go(() => openPage(target.value, locale))}
+              onChange={({ target }) => {
+                // pročitati odmah: dok se sprema, React izbornik vrati na staru stranicu
+                const { value } = target
+                void go(() => openPage(value, locale))
+              }}
             >
               {pages.map(({ key, label }) => (
                 <option key={key} value={key}>
@@ -447,7 +475,7 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
               ))}
             </select>
           )}
-          <div role="group" aria-label="Jezik teksta" className="gi-languages">
+          <div role="group" aria-label="Jezik teksta" className="cms-languages">
             {locales.map((code) => (
               <button
                 key={code}
@@ -464,14 +492,14 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
             ))}
           </div>
         </div>
-        <p role="status" className="gi-status">
+        <p role="status" className="cms-status">
           {!error &&
             (isSaving ? 'Spremam…' : changes.length > 0 ? 'Spremljeno, još nije javno' : '')}
         </p>
-        <div className="gi-actions">
+        <div className="cms-actions">
           <button
             type="button"
-            className="gi-action"
+            className="cms-action"
             disabled={undo.length === 0}
             onClick={takeBack}
           >
@@ -480,7 +508,7 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
           {count > 0 && (
             <button
               type="button"
-              className="gi-action gi-action--ink gi-actions__next"
+              className="cms-action cms-action--ink cms-actions__next"
               onClick={() => void next()}
             >
               Prazna mjesta ({count})
@@ -488,7 +516,7 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
           )}
           <button
             type="button"
-            className={`gi-action ${own > 0 ? 'gi-action--main' : ''}`}
+            className={`cms-action ${own > 0 ? 'cms-action--main' : ''}`}
             disabled={!content || changes.length === 0}
             onClick={() => void openPublish()}
           >
@@ -497,7 +525,7 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
         </div>
       </Bar>
       {error && (
-        <p role="alert" className="gi-error">
+        <p role="alert" className="cms-error">
           {content ? 'Nije spremljeno.' : 'Stranica se nije učitala.'} {error}{' '}
           <button type="button" onClick={() => (content ? void flush() : window.location.reload())}>
             Pokušaj ponovno
@@ -531,7 +559,7 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
         />
       )}
       {count > 0 && (
-        <aside className="gi-guide" aria-label="Prazna mjesta">
+        <aside className="cms-guide" aria-label="Prazna mjesta">
           <p>
             <strong>
               {active
@@ -544,7 +572,7 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
                 : 'Vodimo vas od jednog do drugog'}
             </span>
           </p>
-          <button type="button" className="gi-action gi-action--ink" onClick={() => void next()}>
+          <button type="button" className="cms-action cms-action--ink" onClick={() => void next()}>
             Sljedeće
           </button>
         </aside>
@@ -562,26 +590,17 @@ export function PageEditor({ initialPage, initialTab, newInquiries }: Props) {
       )}
       {open?.kind === 'photo' && content && (
         <PhotoDialog
-          current={read(
-            content.draft[open.target.split(':')[0]],
-            open.target.split(':')[1],
-            defaultLocale,
-          )}
-          onPick={(value) => {
-            const [doc, path] = open.target.split(':')
-            editWithUndo([{ locale: defaultLocale, doc, path, value }])
-            setOpen(null)
-          }}
+          current={read(content.draft[open.doc], open.path, defaultLocale)}
+          onPick={(value) => pick(open, value)}
           onClose={() => setOpen(null)}
         />
       )}
-      {open?.kind === 'drawing' && content && (
-        <DrawingDialog
-          current={content.draft[open.doc]?.drawing}
-          onPick={(value) => {
-            editWithUndo([{ locale: defaultLocale, doc: open.doc, path: 'drawing', value }])
-            setOpen(null)
-          }}
+      {open?.kind === 'choose' && content && cms.choices?.[open.path] && (
+        <ChoiceDialog
+          choice={cms.choices[open.path]}
+          options={fieldOf(content, open.doc, open.path)?.options ?? {}}
+          current={read(content.draft[open.doc], open.path, defaultLocale)}
+          onPick={(value) => pick(open, value)}
           onClose={() => setOpen(null)}
         />
       )}

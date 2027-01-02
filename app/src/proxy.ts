@@ -1,8 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { defaultLocale } from '@/i18n/config'
-import { EDIT_HEADER, EDIT_PARAM } from '@/lib/edit'
-import { PREVIEW_HEADER, PREVIEW_PARAM } from '@/lib/preview'
+import { EDIT_HEADER, EDIT_PARAM, PREVIEW_HEADER, PREVIEW_PARAM } from '@/cms/protocol'
 import { localeFromPath, resolvePublicPath } from '@/i18n/routes'
 
 // Javni lokalizirani URL-ovi se prepisuju (rewrite) na interne rute pod /[locale].
