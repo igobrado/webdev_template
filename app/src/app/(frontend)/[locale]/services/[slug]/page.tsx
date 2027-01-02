@@ -3,14 +3,17 @@ import { notFound } from 'next/navigation'
 
 import { ButtonLink } from '@/components/Button'
 import { JsonLd } from '@/components/JsonLd'
+import { Picture, relativeUrl } from '@/components/Picture'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import { href } from '@/i18n/routes'
 import { businessData, places } from '@/lib/business'
+import { PhotoEditor } from '@/cms/page/EditControls'
 import { editable } from '@/cms/protocol'
 import { SERVICE_PARAM, storyAnchor } from '@/lib/preview'
 import {
   getHome,
   getInterface,
+  getPhoto,
   getServiceLinks,
   getServices,
   getSiteSettings,
@@ -30,7 +33,9 @@ const load = async ({ params }: Props) => {
   const [links, content] = await Promise.all([getServiceLinks(), getServices(locale)])
   const link = links.find((l) => l.slug[locale] === decodeURIComponent(slug))
   const service = content.services.find((s) => s.id === link?.id)
-  return link && service ? { locale, link, service, content } : null
+  if (!link || !service) return null
+  const photo = typeof service.photo === 'number' ? await getPhoto(service.photo) : null
+  return { locale, link, service, content, photo }
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -40,7 +45,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     const { notFound: texts } = await getInterface(isLocale(locale) ? locale : defaultLocale)
     return { title: texts?.title }
   }
-  const { locale, link, service } = data
+  const { locale, link, service, photo } = data
   const settings = await getSiteSettings(locale)
   const title = service.pageTitle || service.title || ''
   const [place] = places(settings)
@@ -51,7 +56,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     params: { hr: { slug: link.slug.hr }, en: { slug: link.slug.en } },
     title: place && !title.includes(place) ? `${title}, ${place}` : title,
     description: service.explain,
-    image: settings.seo?.image,
+    image: photo ?? settings.seo?.image,
   })
 }
 
@@ -59,7 +64,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function ServicePage(props: Props) {
   const data = await load(props)
   if (!data) notFound()
-  const { locale, link, service, content } = data
+  const { locale, link, service, content, photo } = data
   const [home, settings, allStories, storiesPage, editing] = await Promise.all([
     getHome(locale),
     getSiteSettings(locale),
@@ -89,6 +94,7 @@ export default async function ServicePage(props: Props) {
           name: title,
           serviceType: service.title,
           description: service.explain,
+          ...(photo?.url && { image: absoluteUrl(relativeUrl(photo.url)) }),
           url: absoluteUrl(href(locale, 'service', { slug: link.slug[locale] })),
           provider: businessData(settings),
         }}
@@ -105,9 +111,27 @@ export default async function ServicePage(props: Props) {
 
       <div className="bg-surface text-ink">
         <div className="wrap grid gap-x-16 gap-y-9 py-section md:grid-cols-2">
-          <h2 className="text-h2" {...edit('title')}>
-            {service.title}
-          </h2>
+          <div>
+            <h2 className="text-h2" {...edit('title')}>
+              {service.title}
+            </h2>
+            {(photo || editing) && (
+              <PhotoEditor
+                on={editing}
+                target={`services/${service.id}:photo`}
+                hint="Nije obavezna. Najbolje vodoravna."
+                isEmpty={!photo}
+                className="mt-7"
+              >
+                <Picture
+                  media={photo}
+                  sizes="(max-width: 768px) 100vw, 610px"
+                  aspect="3/2"
+                  className="rounded-photo"
+                />
+              </PhotoEditor>
+            )}
+          </div>
           <div className="grid max-w-prose gap-6">
             {steps.map(([key, label, value]) => (
               <div key={key}>

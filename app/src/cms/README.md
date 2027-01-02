@@ -17,7 +17,7 @@ Uređivanje izravno na stranici, objava, upiti i postavke. Mapa ne zna ništa o 
 1. `payload.config.ts`: `plugins: [cmsPlugin]`. `next.config.ts`: preusmjeri `/admin` na `/admin/uredi`.
 2. `custom.scss`: `@use '../../cms/styles'` i vrijednosti za `--cms-*`.
 3. `proxy.ts` prenosi `PREVIEW_PARAM` i `EDIT_PARAM` u headere, a `lib/queries.ts` uz njih prijavljenom vraća skicu.
-4. Stranica u pregledu crta `PageEditing`; `shapes` su tekstovi koji se prikazuju drukčije nego što se spremaju.
+4. Stranica u uređivanju crta `PageEditing`; `shapes` su tekstovi koji se prikazuju drukčije nego što se spremaju.
 5. Svaki vidljivi tekst dobiva `editable(dokument, polje)`.
 6. Kolekcija koja se uređuje na stranici ima `versions: autosavedDrafts`, `orderable` i `removedField`, a upiti je filtriraju s `isKept`.
 7. Upiti: kolekcija `inquiries` s poljem `status` (`new`, `answered`), popis `@/cms/admin/Inbox#Inbox` i `inbox` u configu. Bez `inbox` nema kartice Upiti.
@@ -25,4 +25,4 @@ Uređivanje izravno na stranici, objava, upiti i postavke. Mapa ne zna ništa o 
 
 ## Što očekuje od projekta
 
-`@/cms.config`, `@/access` (`isOwnerUser`), `@/i18n/*`, `@/components/Picture` (`relativeUrl`), `@/lib/phone`, kolekcije `users` (s `role`) i `media`, `/znak.svg`, te Tailwind tokene koje koristi `page/EditControls.tsx`.
+`@/cms.config`, `@/access` (`isOwnerUser`), `@/i18n/*`, `@/components/Picture` (`relativeUrl`), `@/lib/phone`, kolekcije `users` (s `role`) i `media`, `/znak.svg`, te Tailwind tokene koje koristi `page/`: `surface`, `ink`, `muted`, `line`, `field`, `chip`, `accent`, `text-note`, `rounded-word`, `-control` i `-photo`.

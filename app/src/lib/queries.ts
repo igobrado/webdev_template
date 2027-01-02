@@ -69,6 +69,19 @@ export const getServices = query('services', async (access, locale: Locale) => {
   return { subjects: subjects.docs, services: services.docs.filter(isKept) }
 })
 
+/** Slika po broju, za dokumente koji se čitaju bez veza (`depth: 0`). */
+export const getPhoto = query('photo', async (access, id: number) => {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'media',
+    where: { id: { equals: id } },
+    limit: 1,
+    depth: 0,
+    ...access,
+  })
+  return docs[0] ?? null
+})
+
 /** Izjave klijenata na početnoj, redom iz admina. */
 export const getTestimonials = query('testimonials', async (access, locale: Locale) => {
   const payload = await getPayloadClient()

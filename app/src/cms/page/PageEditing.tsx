@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import {
   BLANK,
@@ -79,8 +79,10 @@ const writingIn = (): HTMLElement | null =>
  * Pisanje izravno po stranici (ekran admin/PageEditor.tsx je oko ovog okvira i sprema). React ne zna za upisano, pa se
  * upisani tekst pamti ovdje i vraća kad god React ponovno nacrta isto polje.
  */
-export function PageEditing({ shapes }: { shapes?: Shapes }) {
+export function PageEditing(props: { shapes?: Shapes }) {
   const router = useRouter()
+  // samo prvi objekt: novi bi pri svakom crtanju ponovno pokrenuo efekt i zaboravio upisano
+  const [shapes] = useState(props.shapes)
 
   useEffect(() => {
     const typed = new Map<string, string>()

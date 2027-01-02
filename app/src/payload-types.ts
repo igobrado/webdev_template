@@ -186,6 +186,10 @@ export interface Service {
    */
   more?: string | null;
   /**
+   * Nije obavezna. Vidi se na stranici usluge i kad netko podijeli poveznicu. Najbolje vodoravna, široka barem 1200 px.
+   */
+  photo?: (number | null) | Media;
+  /**
    * Popuni se sama pri prvoj objavi. Poslije je ne mijenjajte jer Google pamti adresu.
    */
   slug?: string | null;
@@ -208,55 +212,6 @@ export interface Subject {
    * Dolazi iza riječi „Imam”, pa pazite na padež: „Imam kuću”.
    */
   word?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "testimonials".
- */
-export interface Testimonial {
-  id: number;
-  _order?: string | null;
-  /**
-   * Njegovim riječima, bez navodnika. Objavite tek kad klijent pristane.
-   */
-  quote?: string | null;
-  /**
-   * Ime, ili opis poput „vlasnica kuće”.
-   */
-  author?: string | null;
-  detail?: string | null;
-  removed?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "stories".
- */
-export interface Story {
-  id: number;
-  _order?: string | null;
-  title?: string | null;
-  /**
-   * Bez imena klijenta i točne adrese, osim ako je pristao.
-   */
-  place?: string | null;
-  problem?: string | null;
-  work?: string | null;
-  result?: string | null;
-  /**
-   * Nije obavezna. Najbolje vodoravna, široka barem 1200 px.
-   */
-  photo?: (number | null) | Media;
-  /**
-   * Ispod priče se pojavi poveznica na tu rečenicu i odgovor.
-   */
-  service?: (number | null) | Service;
-  removed?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -325,6 +280,55 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  _order?: string | null;
+  /**
+   * Njegovim riječima, bez navodnika. Objavite tek kad klijent pristane.
+   */
+  quote?: string | null;
+  /**
+   * Ime, ili opis poput „vlasnica kuće”.
+   */
+  author?: string | null;
+  detail?: string | null;
+  removed?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories".
+ */
+export interface Story {
+  id: number;
+  _order?: string | null;
+  title?: string | null;
+  /**
+   * Bez imena klijenta i točne adrese, osim ako je pristao.
+   */
+  place?: string | null;
+  problem?: string | null;
+  work?: string | null;
+  result?: string | null;
+  /**
+   * Nije obavezna. Najbolje vodoravna, široka barem 1200 px.
+   */
+  photo?: (number | null) | Media;
+  /**
+   * Ispod priče se pojavi poveznica na tu rečenicu i odgovor.
+   */
+  service?: (number | null) | Service;
+  removed?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Tekstualne stranice poput Privatnosti i Impressuma.
@@ -570,6 +574,7 @@ export interface ServicesSelect<T extends boolean = true> {
   done?: T;
   pageTitle?: T;
   more?: T;
+  photo?: T;
   slug?: T;
   removed?: T;
   updatedAt?: T;

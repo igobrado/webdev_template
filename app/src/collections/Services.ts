@@ -116,6 +116,16 @@ export const Services: CollectionConfig = {
           optional: true,
           help: 'Što klijenti najčešće pitaju o ovoj usluzi. Vidi se samo na stranici usluge.',
         }),
+        {
+          name: 'photo',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Fotografija',
+          admin: {
+            description:
+              'Nije obavezna. Vidi se na stranici usluge i kad netko podijeli poveznicu. Najbolje vodoravna, široka barem 1200 px.',
+          },
+        },
       ],
     },
     serviceSlug,

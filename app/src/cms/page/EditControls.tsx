@@ -28,7 +28,7 @@ type ItemProps = {
 export function ItemTools({ doc, name, isFirst, isLast }: ItemProps) {
   return (
     <div
-      className={`-ml-2.5 flex gap-0.5 pt-1 md:absolute md:top-2.5 md:right-0 md:ml-0 md:rounded-control md:bg-ink md:p-0.75 md:text-on-page ${onHover}`}
+      className={`-ml-2.5 flex gap-0.5 pt-1 md:absolute md:top-2.5 md:right-0 md:ml-0 md:rounded-control md:bg-ink md:p-0.75 md:text-surface ${onHover}`}
     >
       <button
         type="button"

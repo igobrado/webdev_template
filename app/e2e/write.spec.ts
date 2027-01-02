@@ -55,6 +55,16 @@ const addService = async (page: Page) => {
   return { stamp, subject, service, remove }
 }
 
+/** Najmanja ispravna slika. */
+const pixel = (stamp: string | number) => ({
+  name: `proba-${stamp}.png`,
+  mimeType: 'image/png',
+  buffer: Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  ),
+})
+
 /** Obriše i upiše tekst kao korisnik, tipkovnicom. */
 const write = async (page: Page, text: ReturnType<Page['locator']>, value: string) => {
   // prije hidracije klik još ne otvara pisanje
@@ -287,14 +297,7 @@ test('priča i fotografija dodaju se na stranici, a promjena se može poništiti
     await site.locator(`[data-photo="${key}:photo"]`).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel('Što je na slici?').fill(`Slika ${stamp}`)
-    await dialog.locator('input[type=file]').setInputFiles({
-      name: `proba-${stamp}.png`,
-      mimeType: 'image/png',
-      buffer: Buffer.from(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-        'base64',
-      ),
-    })
+    await dialog.locator('input[type=file]').setInputFiles(pixel(stamp))
     await expect(dialog).toHaveCount(0)
     await expect.poll(async () => (await draftOf(page, key)).photo ?? null).not.toBeNull()
     photo = (await draftOf(page, key)).photo
@@ -447,4 +450,47 @@ test('izbornik gore otvara svaku stranicu, i nakon promjene jezika', async ({ pa
   await expect(title).toHaveText('Imprint')
   await select.selectOption({ label: 'Početna' })
   await expect(site.locator('#usluge')).toBeVisible()
+})
+
+test('usluga dobiva fotografiju, a može se i ukloniti', async ({ page, browser }) => {
+  await openAdmin(page)
+  const { stamp, service, remove } = await addService(page)
+  const key = `services/${service}`
+  const visitor = await (await browser.newContext()).newPage()
+  const picture = visitor.getByAltText(`Slika ${stamp}`)
+  let photo: number | undefined
+  const visit = () => visitor.goto(`/usluge/usluga-${stamp}`)
+  try {
+    await page.goto(`/admin/uredi?stranica=${key}`)
+    const site = siteOf(page)
+    await expect(site.locator('[contenteditable]').first()).toBeVisible()
+    await site.locator(`[data-photo="${key}:photo"]`).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByLabel('Što je na slici?').fill(`Slika ${stamp}`)
+    await dialog.locator('input[type=file]').setInputFiles(pixel(stamp))
+    await expect(site.getByAltText(`Slika ${stamp}`)).toBeVisible()
+    await expect.poll(async () => (await draftOf(page, key)).photo ?? null).not.toBeNull()
+    photo = (await draftOf(page, key)).photo
+    await visit()
+    await expect(picture).toHaveCount(0)
+    await publish(page)
+    await expect(async () => {
+      await visit()
+      await expect(picture).toBeVisible({ timeout: 1000 })
+    }).toPass()
+
+    await site.getByRole('button', { name: 'Zamijeni ili ukloni' }).focus()
+    await page.keyboard.press('Enter')
+    await dialog.getByRole('button', { name: 'Ukloni sa stranice' }).click()
+    await expect(site.getByRole('button', { name: /Dodaj fotografiju/ })).toBeVisible()
+    await publish(page)
+    await expect(async () => {
+      await visit()
+      await expect(picture).toHaveCount(0, { timeout: 1000 })
+    }).toPass()
+    await expect(visitor.getByRole('heading', { level: 1 })).toBeVisible()
+  } finally {
+    await remove()
+    if (photo) await page.request.delete(`/api/media/${photo}`)
+  }
 })

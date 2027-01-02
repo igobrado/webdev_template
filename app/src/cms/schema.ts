@@ -1,5 +1,7 @@
 import type { FlattenedField, Payload } from 'payload'
 
+import { defaultLocale } from '@/i18n/config'
+
 /** Ono što ekran za uređivanje mora znati o polju; putovi su kao u `data-edit`. */
 export type FieldInfo = {
   /** `rows` su blokovi i nizovi: mijenjaju se samo cijeli, jer API ne zna promijeniti jedan redak */
@@ -12,8 +14,14 @@ export type FieldInfo = {
 /** slug globala ili kolekcije → put polja → polje */
 export type Schema = Record<string, Record<string, FieldInfo>>
 
-const textLabel = (label: unknown): string | undefined =>
-  typeof label === 'string' ? label : undefined
+/** Naziv iz sheme je tekst ili objekt po jeziku admina; sučelje CMS-a je na zadanom jeziku. */
+const textLabel = (label: unknown): string | undefined => {
+  const text =
+    typeof label === 'object' && label !== null
+      ? (label as Record<string, unknown>)[defaultLocale]
+      : label
+  return typeof text === 'string' ? text : undefined
+}
 
 function describe(field: FlattenedField): FieldInfo {
   const common = {

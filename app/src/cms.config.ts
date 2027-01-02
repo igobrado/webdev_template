@@ -67,6 +67,7 @@ export const cms = defineCms({
         ...answerLabels,
         pageTitle: 'naslov stranice',
         more: 'dodatni tekst',
+        photo: 'fotografija',
         subject: 'što posjetitelj ima',
         drawing: 'skica',
       },

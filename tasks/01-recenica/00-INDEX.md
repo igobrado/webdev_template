@@ -13,9 +13,12 @@ Stranica po prijedlogu 1, na kojoj vlasnik sam uređuje svaki tekst.
 | 07 | [Piši po stranici](07-pisi-po-stranici.md) | 01 | done |
 | 08 | [Stranica je CMS](08-stranica-je-cms.md) | 07 | done |
 | 09 | [CMS odvojen od projekta](09-cms-odvojen.md) | 08 | done |
+| 10 | [CMS u templateu](10-cms-u-templateu.md) | 09 | done |
+| 11 | [Fotografija usluge](11-fotografija-usluge.md) | 09 | done |
 
 ## Bilješke
 - **01:** što još nedostaje na stranici pokazuje vodič „Prazna mjesta” u adminu
+- **10:** kod je u repozitoriju `webdev_template`, grana `cms-na-stranici`; `app/src/cms` mora ostati isti u oba
 
 ## Odstupanja
 - **05:** izgled prati prijedlog C umjesto prijedloga 1; skice nemaju riječi koje je prototip imao, da vrijede za oba jezika
